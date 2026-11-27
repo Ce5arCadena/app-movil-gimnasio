@@ -1,0 +1,9 @@
+export const SIGN_IN_LABEL = 'Iniciar sesión';
+export const SIGN_OUT_LABEL = 'Cerrar sesión';
+export const GO_TO_SIGN_IN_LABEL = 'Ir al inicio de sesión';
+export const CHANGE_PASSWORD_TITLE = 'Cambia tu contraseña';
+export const EMAIL_LABEL = 'Correo';
+export const PASSWORD_LABEL = 'Contraseña';
+export const EMAIL_REQUIRED_MESSAGE = 'Escribe tu correo.';
+export const PASSWORD_REQUIRED_MESSAGE = 'Escribe tu contraseña.';
+export const UNEXPECTED_ERROR_MESSAGE = 'Algo salió mal. Inténtalo de nuevo.';

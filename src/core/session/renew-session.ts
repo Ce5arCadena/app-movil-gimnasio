@@ -42,8 +42,8 @@ async function requestRenewal(): Promise<RefreshOutcome> {
   const versionAtStart = getStoreVersion();
   try {
     const client = createApiClient(getStoredToken);
-    const response = await client.request<AuthResult>('POST', REFRESH_PATH);
-    return await acceptRenewedSession(response.data, versionAtStart);
+    const result = await client.request<AuthResult>('POST', REFRESH_PATH);
+    return await acceptRenewedSession(result, versionAtStart);
   } catch (error) {
     const outcome = outcomeFromRefreshError(error);
     if (outcome.result === 'rejected') {

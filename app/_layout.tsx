@@ -4,9 +4,39 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
-import { ThemeProvider, useAppFonts } from '../src/shared/theme';
+import { SessionQueryProvider } from '@/core/query';
+import { SessionProvider, useSession } from '@/core/session';
+import { ConnectionErrorScreen, SessionLoadingScreen } from '@/features/auth';
+import { ThemeProvider, useAppFonts } from '@/shared/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+// Cuando una guarda falla, Expo Router redirige a la primera ruta permitida. Los grupos sin
+// index no llevan _layout: la redirección apuntaría al grupo y "/(auth)" no se puede resolver.
+function RootNavigator() {
+  const { state } = useSession();
+
+  if (state.status === 'loading') {
+    return <SessionLoadingScreen />;
+  }
+  if (state.status === 'connection-error') {
+    return <ConnectionErrorScreen />;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={state.status === 'signed-out'}>
+        <Stack.Screen name="(auth)/login" />
+      </Stack.Protected>
+      <Stack.Protected guard={state.status === 'must-change-password'}>
+        <Stack.Screen name="(password-change)/change-password" />
+      </Stack.Protected>
+      <Stack.Protected guard={state.status === 'signed-in'}>
+        <Stack.Screen name="(app)/index" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const fontsReady = useAppFonts();
@@ -23,7 +53,11 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <SessionProvider>
+        <SessionQueryProvider>
+          <RootNavigator />
+        </SessionQueryProvider>
+      </SessionProvider>
     </ThemeProvider>
   );
 }

@@ -1,6 +1,6 @@
 import { ApiError } from './api-error';
 import { INVALID_RESPONSE_MESSAGE, RATE_LIMIT_MESSAGE } from './messages';
-import type { ApiSuccess, FieldErrors } from './types';
+import type { FieldErrors } from './types';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -47,16 +47,16 @@ function toApiError(status: number, body: unknown): ApiError {
   });
 }
 
-function isSuccessBody<T>(body: unknown): body is ApiSuccess<T> {
+function isSuccessBody<TBody>(body: unknown): body is TBody {
   return isRecord(body) && body.status === 'success';
 }
 
-export async function readResponse<T>(response: Response): Promise<ApiSuccess<T>> {
+export async function readResponse<TBody>(response: Response): Promise<TBody> {
   const body = await readJson(response);
   if (!response.ok) {
     throw toApiError(response.status, body);
   }
-  if (!isSuccessBody<T>(body)) {
+  if (!isSuccessBody<TBody>(body)) {
     throw new ApiError({ status: response.status, message: INVALID_RESPONSE_MESSAGE });
   }
   return body;

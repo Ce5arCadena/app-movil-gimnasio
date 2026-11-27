@@ -2,12 +2,12 @@ import { ApiError, isApiError } from './api-error';
 import { NETWORK_ERROR_MESSAGE, TIMEOUT_ERROR_MESSAGE } from './messages';
 import { readResponse } from './read-response';
 import { buildHeaders, buildUrl } from './request-parts';
-import type { ApiClient, ApiSuccess, GetToken, HttpMethod, RequestOptions } from './types';
+import type { ApiClient, GetToken, HttpMethod, RequestOptions } from './types';
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 // El plazo cubre la respuesta completa: encabezados y lectura del cuerpo.
-async function fetchAndRead<T>(url: string, init: RequestInit): Promise<ApiSuccess<T>> {
+async function fetchAndRead<T>(url: string, init: RequestInit): Promise<T> {
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {

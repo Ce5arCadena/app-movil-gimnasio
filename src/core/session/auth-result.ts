@@ -1,6 +1,6 @@
 const MEMBER_ROLE = 'MEMBER';
 
-// Respuesta de login y refresh según el contrato.
+// Respuesta de login y refresh según el contrato: los campos van arriba, sin `data`.
 export type AuthResult = {
   token: string;
   role: string;

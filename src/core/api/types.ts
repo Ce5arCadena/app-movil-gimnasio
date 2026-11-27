@@ -4,6 +4,7 @@ export type QueryParams = Record<string, string | number | undefined>;
 
 export type FieldErrors = Record<string, string[]>;
 
+// Forma de los endpoints de datos. login y refresh no la siguen: responden con sus campos arriba.
 export type ApiSuccess<T> = {
   status: 'success';
   message: string;
@@ -20,11 +21,8 @@ export type RequestOptions = {
 export type GetToken = () => Promise<string | null>;
 
 export type ApiClient = {
-  request: <T>(
-    method: HttpMethod,
-    path: string,
-    options?: RequestOptions,
-  ) => Promise<ApiSuccess<T>>;
+  // TBody es el cuerpo completo de la respuesta, p. ej. ApiSuccess<Membership>.
+  request: <TBody>(method: HttpMethod, path: string, options?: RequestOptions) => Promise<TBody>;
 };
 
 export type RefreshResult = 'refreshed' | 'rejected' | 'network-error';

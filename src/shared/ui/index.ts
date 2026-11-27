@@ -1,6 +1,7 @@
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card, type CardProps } from './Card';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export { ErrorMessage, type ErrorMessageProps } from './ErrorMessage';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { LoadingIndicator } from './LoadingIndicator';
 export { Screen, type ScreenProps } from './Screen';
