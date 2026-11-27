@@ -5,7 +5,7 @@ import { ACCESS_DISABLED_NOTICE } from './messages';
 export type SessionState =
   | { status: 'loading' }
   // El arranque no pudo contactar al servidor: la sesión se conserva y se ofrece reintentar.
-  | { status: 'connection-error' }
+  | { status: 'connection-error'; message: string }
   // `notice` solo existe cuando la sesión se cerró porque el gimnasio deshabilitó al socio.
   | { status: 'signed-out'; notice?: string }
   | { status: 'must-change-password' }
@@ -19,7 +19,7 @@ export type SessionAction =
   | { type: 'session-ended'; reason?: SessionEndReason }
   | { type: 'password-changed' }
   | { type: 'password-change-required' }
-  | { type: 'connection-failed' }
+  | { type: 'connection-failed'; message: string }
   | { type: 'restore-retried' };
 
 // La app arranca en "loading": hasta restaurar la sesión no se sabe si hay una válida guardada.
@@ -67,7 +67,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return state;
     case 'connection-failed':
       if (state.status === 'loading') {
-        return { status: 'connection-error' };
+        return { status: 'connection-error', message: action.message };
       }
       return state;
     case 'restore-retried':

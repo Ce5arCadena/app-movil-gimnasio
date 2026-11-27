@@ -5,7 +5,7 @@ import { useLogin } from '../hooks/useLogin';
 import { SIGN_IN_LABEL } from '../messages';
 
 export function LoginScreen() {
-  const { submit, errors, notice, isSubmitting } = useLogin();
+  const { submit, serverErrors, submissionId, notice, isSubmitting } = useLogin();
 
   return (
     <ScrollScreen>
@@ -15,7 +15,12 @@ export function LoginScreen() {
           <Text>{notice}</Text>
         </Card>
       ) : null}
-      <LoginForm errors={errors} isSubmitting={isSubmitting} onSubmit={submit} />
+      <LoginForm
+        serverErrors={serverErrors}
+        submissionId={submissionId}
+        isSubmitting={isSubmitting}
+        onSubmit={submit}
+      />
     </ScrollScreen>
   );
 }

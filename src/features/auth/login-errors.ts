@@ -1,11 +1,8 @@
-import { getFirstFieldError, isApiError } from '@/core/api';
+import { toFormErrors } from '@/core/api';
 import type { StartSessionResult } from '@/core/session';
 
-import {
-  EMAIL_REQUIRED_MESSAGE,
-  PASSWORD_REQUIRED_MESSAGE,
-  UNEXPECTED_ERROR_MESSAGE,
-} from './messages';
+import { dropOutdatedErrors, type FormState } from './form-state';
+import { EMAIL_REQUIRED_MESSAGE, PASSWORD_REQUIRED_MESSAGE } from './messages';
 import type { LoginCredentials, LoginErrors } from './types';
 
 // Solo exige que haya algo escrito: el formato y la política los valida el servidor.
@@ -20,16 +17,16 @@ export function findMissingFields({ email, password }: LoginCredentials): LoginE
   return errors;
 }
 
-function errorsFromFailure(failure: Error): LoginErrors {
-  if (!isApiError(failure)) {
-    return { general: UNEXPECTED_ERROR_MESSAGE };
-  }
-  const email = getFirstFieldError(failure.fieldErrors, 'email');
-  const password = getFirstFieldError(failure.fieldErrors, 'password');
-  if (email || password) {
-    return { email, password };
-  }
-  return { general: failure.message };
+// Qué errores se ven en el login. Lo obligatorio no se reclama antes del primer intento.
+export function getVisibleLoginErrors(
+  form: FormState<keyof LoginCredentials>,
+  serverErrors: LoginErrors,
+  submissionId: number,
+): LoginErrors {
+  return {
+    ...dropOutdatedErrors(form, serverErrors, submissionId),
+    ...(form.hasTriedSubmit ? findMissingFields(form.values) : {}),
+  };
 }
 
 // Traduce lo que dejó el envío: una petición fallida o una sesión que la app no aceptó.
@@ -38,7 +35,7 @@ export function toLoginErrors(
   result: StartSessionResult | undefined,
 ): LoginErrors {
   if (failure !== null) {
-    return errorsFromFailure(failure);
+    return toFormErrors(failure, ['email', 'password']);
   }
   if (result && !result.accepted) {
     return { general: result.message };

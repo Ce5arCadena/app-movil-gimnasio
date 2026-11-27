@@ -1,1 +1,1 @@
-export { ChangePasswordScreen as default } from '@/features/auth';
+export { RequiredPasswordChangeScreen as default } from '@/features/auth';

@@ -6,4 +6,13 @@ export const EMAIL_LABEL = 'Correo';
 export const PASSWORD_LABEL = 'Contraseña';
 export const EMAIL_REQUIRED_MESSAGE = 'Escribe tu correo.';
 export const PASSWORD_REQUIRED_MESSAGE = 'Escribe tu contraseña.';
-export const UNEXPECTED_ERROR_MESSAGE = 'Algo salió mal. Inténtalo de nuevo.';
+export const CHANGE_PASSWORD_LABEL = 'Cambiar contraseña';
+export const GO_BACK_LABEL = 'Volver';
+export const REQUIRED_CHANGE_EXPLANATION =
+  'Antes de continuar, reemplaza la contraseña que te dio el gimnasio. Escríbela en "Contraseña actual".';
+export const CURRENT_PASSWORD_LABEL = 'Contraseña actual';
+export const NEW_PASSWORD_LABEL = 'Nueva contraseña';
+export const CONFIRMATION_LABEL = 'Confirma la nueva contraseña';
+export const CURRENT_PASSWORD_REQUIRED_MESSAGE = 'Escribe tu contraseña actual.';
+export const NEW_PASSWORD_REQUIRED_MESSAGE = 'Escribe tu nueva contraseña.';
+export const CONFIRMATION_REQUIRED_MESSAGE = 'Confirma tu nueva contraseña.';

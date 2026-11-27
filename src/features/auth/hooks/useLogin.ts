@@ -1,22 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 
+import { hasFormErrors } from '@/core/api';
 import { useSession } from '@/core/session';
 
 import { login } from '../api';
 import { findMissingFields, toLoginErrors } from '../login-errors';
-import type { LoginCredentials, LoginErrors } from '../types';
+import type { LoginCredentials } from '../types';
 
 const LOGIN_MUTATION_KEY = ['auth', 'login'];
-
-function hasErrors(errors: LoginErrors): boolean {
-  return Object.keys(errors).length > 0;
-}
 
 export function useLogin() {
   const { state, startSession } = useSession();
   const queryClient = useQueryClient();
-  const [missingFields, setMissingFields] = useState<LoginErrors>({});
   const mutation = useMutation({
     mutationKey: LOGIN_MUTATION_KEY,
     // Devuelve solo el resultado de la sesión, así el token no queda en la caché.
@@ -32,20 +27,23 @@ export function useLogin() {
     if (queryClient.isMutating({ mutationKey: LOGIN_MUTATION_KEY }) > 0) {
       return;
     }
-    const missing = findMissingFields(credentials);
-    setMissingFields(missing);
-    if (hasErrors(missing)) {
-      // Descarta los errores del envío anterior.
+    if (hasFormErrors(findMissingFields(credentials))) {
+      // El formulario ya muestra qué falta; se descartan los errores del envío anterior.
       mutation.reset();
       return;
     }
     mutation.mutate(credentials);
   }
 
-  const errors = hasErrors(missingFields)
-    ? missingFields
-    : toLoginErrors(mutation.error, mutation.data);
+  const serverErrors = toLoginErrors(mutation.error, mutation.data);
   const notice = state.status === 'signed-out' ? state.notice : undefined;
 
-  return { submit, errors, notice, isSubmitting: mutation.isPending };
+  return {
+    submit,
+    serverErrors,
+    // Cambia a la vez que los errores: al enviar, y vuelve a 0 con reset().
+    submissionId: mutation.submittedAt,
+    notice,
+    isSubmitting: mutation.isPending,
+  };
 }
