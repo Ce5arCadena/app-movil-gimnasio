@@ -1,10 +1,5 @@
 import { createApiClient } from './client';
-import {
-  createRefreshNetworkError,
-  isAccessDisabled,
-  isPasswordChangeRequired,
-  isUnauthorized,
-} from './session-rules';
+import { isAccessDisabled, isPasswordChangeRequired, isUnauthorized } from './session-rules';
 import { createSharedRefresh } from './shared-refresh';
 import type { ApiClient, ApiConfig, HttpMethod, RequestOptions } from './types';
 
@@ -57,7 +52,7 @@ export function createAuthenticatedClient(config: ApiConfig): ApiClient {
     path: string,
     options: RequestOptions,
     usedToken: string | null,
-    originalError: Error,
+    originalError: unknown,
   ) {
     const currentToken = await getToken();
     if (currentToken === null) {
@@ -68,11 +63,11 @@ export function createAuthenticatedClient(config: ApiConfig): ApiClient {
       return retryWithNewToken<T>(method, path, options);
     }
 
-    const result = await refresh();
-    if (result === 'network-error') {
-      throw createRefreshNetworkError();
+    const renewal = await refresh();
+    if (renewal.result === 'unavailable') {
+      throw renewal.error;
     }
-    if (result === 'rejected') {
+    if (renewal.result === 'rejected') {
       onSessionEnded('unauthorized');
       throw originalError;
     }

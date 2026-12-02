@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import type { TextInputInstance } from 'react-native';
 
-import { Button, ErrorMessage, PasswordField, TextField } from '@/shared/ui';
+import { Button, ErrorMessage, PasswordField } from '@/shared/ui';
 
 import { useFormFields } from '../hooks/useFormFields';
 import { getVisibleLoginErrors } from '../login-errors';
-import { EMAIL_LABEL, PASSWORD_LABEL, SIGN_IN_LABEL } from '../messages';
+import { PASSWORD_LABEL, SIGN_IN_LABEL } from '../messages';
 import type { LoginCredentials, LoginErrors } from '../types';
+import { EmailField } from './EmailField';
 
 const EMPTY_CREDENTIALS: LoginCredentials = { email: '', password: '' };
 
@@ -22,7 +23,6 @@ export function LoginForm({ serverErrors, submissionId, isSubmitting, onSubmit }
   const { form, setValue, submit } = useFormFields<keyof LoginCredentials>({
     initialValues: EMPTY_CREDENTIALS,
     submissionId,
-    isSubmitting,
     onSubmit,
   });
   const errors = getVisibleLoginErrors(form, serverErrors, submissionId);
@@ -30,16 +30,10 @@ export function LoginForm({ serverErrors, submissionId, isSubmitting, onSubmit }
 
   return (
     <>
-      <TextField
-        label={EMAIL_LABEL}
+      <EmailField
         value={form.values.email}
         onChangeText={(value) => setValue('email', value)}
         error={errors.email}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="username"
         returnKeyType="next"
         submitBehavior="submit"
         onSubmitEditing={() => passwordInput.current?.focus()}

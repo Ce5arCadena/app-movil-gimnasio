@@ -1,16 +1,14 @@
 import { toFormErrors } from '@/core/api';
 import type { StartSessionResult } from '@/core/session';
 
+import { findMissingEmail } from './email-errors';
 import { dropOutdatedErrors, type FormState } from './form-state';
-import { EMAIL_REQUIRED_MESSAGE, PASSWORD_REQUIRED_MESSAGE } from './messages';
+import { PASSWORD_REQUIRED_MESSAGE } from './messages';
 import type { LoginCredentials, LoginErrors } from './types';
 
 // Solo exige que haya algo escrito: el formato y la política los valida el servidor.
 export function findMissingFields({ email, password }: LoginCredentials): LoginErrors {
-  const errors: LoginErrors = {};
-  if (email.trim() === '') {
-    errors.email = EMAIL_REQUIRED_MESSAGE;
-  }
+  const errors: LoginErrors = findMissingEmail({ email });
   if (password === '') {
     errors.password = PASSWORD_REQUIRED_MESSAGE;
   }

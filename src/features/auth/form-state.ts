@@ -37,8 +37,7 @@ export function changeField<TField extends string>(
 }
 
 export function markSubmitted<TField extends string>(form: FormState<TField>): FormState<TField> {
-  // El mismo objeto evita que el formulario se redibuje por su cuenta al reenviar.
-  return form.hasTriedSubmit ? form : { ...form, hasTriedSubmit: true };
+  return { ...form, hasTriedSubmit: true };
 }
 
 // Un error del servidor habla de lo que se envió: deja de valer cuando se modifica su campo,

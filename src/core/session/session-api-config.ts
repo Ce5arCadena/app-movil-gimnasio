@@ -31,7 +31,7 @@ export function createSessionApiConfig(dispatch: Dispatch<SessionAction>): ApiCo
     refreshSession: async () => {
       const outcome = await renewSession();
       reflectRenewal(dispatch, outcome);
-      return outcome.result;
+      return outcome;
     },
     onSessionEnded: (reason) => endSessionLocally(dispatch, reason),
     onPasswordChangeRequired: () => dispatch({ type: 'password-change-required' }),

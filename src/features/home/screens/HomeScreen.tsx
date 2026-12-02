@@ -1,23 +1,46 @@
-// Provisional: T4 pone aquí la pantalla de inicio.
-import { useRouter } from 'expo-router';
+import { isApiError } from '@/core/api';
+import { MembershipCard, useCurrentMembership } from '@/features/membership';
+import { EmptyState, ErrorState, LoadingIndicator, Screen, ScrollScreen } from '@/shared/ui';
 
-import { CHANGE_PASSWORD_LABEL, SIGN_OUT_LABEL, useLogout } from '@/features/auth';
-import { Button, Screen, Text } from '@/shared/ui';
+import { AccountActions } from '../components/AccountActions';
+import { MEMBERSHIP_LOAD_ERROR_MESSAGE, NO_MEMBERSHIP_MESSAGE } from '../messages';
 
 export function HomeScreen() {
-  const router = useRouter();
-  const { signOut, isSigningOut } = useLogout();
+  const { data, error, isPending, refetch } = useCurrentMembership();
+
+  if (isPending) {
+    return (
+      <Screen>
+        <LoadingIndicator />
+        <AccountActions />
+      </Screen>
+    );
+  }
+
+  // Ya no está cargando y no hay dato (ni siquiera null): la consulta falló.
+  if (data === undefined) {
+    const message = isApiError(error) ? error.message : MEMBERSHIP_LOAD_ERROR_MESSAGE;
+    return (
+      <Screen>
+        <ErrorState message={message} onRetry={refetch} />
+        <AccountActions />
+      </Screen>
+    );
+  }
+
+  if (data === null) {
+    return (
+      <Screen>
+        <EmptyState message={NO_MEMBERSHIP_MESSAGE} />
+        <AccountActions />
+      </Screen>
+    );
+  }
 
   return (
-    <Screen>
-      <Text variant="title">Sesión iniciada</Text>
-      {/* navigate, a diferencia de push, no apila otra copia con dos toques seguidos. */}
-      <Button
-        label={CHANGE_PASSWORD_LABEL}
-        onPress={() => router.navigate('/update-password')}
-        variant="secondary"
-      />
-      <Button label={SIGN_OUT_LABEL} onPress={signOut} isLoading={isSigningOut} />
-    </Screen>
+    <ScrollScreen>
+      <MembershipCard membership={data} />
+      <AccountActions />
+    </ScrollScreen>
   );
 }

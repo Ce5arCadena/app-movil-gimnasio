@@ -1,3 +1,5 @@
+import type { ApiError } from './api-error';
+
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 export type QueryParams = Record<string, string | number | undefined>;
@@ -25,7 +27,11 @@ export type ApiClient = {
   request: <TBody>(method: HttpMethod, path: string, options?: RequestOptions) => Promise<TBody>;
 };
 
-export type RefreshResult = 'refreshed' | 'rejected' | 'network-error';
+export type RefreshResult =
+  | { result: 'refreshed' }
+  | { result: 'rejected' }
+  // No se pudo renovar, pero la sesión sigue en pie. `error` es lo que recibe quien hizo la petición.
+  | { result: 'unavailable'; error: ApiError };
 
 export type SessionEndReason = 'unauthorized' | 'disabled';
 

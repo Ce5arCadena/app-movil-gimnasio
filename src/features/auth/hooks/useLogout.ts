@@ -21,6 +21,8 @@ export function useLogout() {
     },
   });
 
+  // Al terminar, la sesión ya es 'signed-out' en el contexto, pero la pantalla se redibuja
+  // después: quien deba navegar tras cerrar sesión debe esperar ese estado, no este retorno.
   function signOut() {
     if (queryClient.isMutating({ mutationKey: LOGOUT_MUTATION_KEY }) === 0) {
       mutation.mutate();

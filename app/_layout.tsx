@@ -27,6 +27,10 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={state.status === 'signed-out'}>
         <Stack.Screen name="(auth)/login" />
+        <Stack.Screen name="(auth)/forgot-password" />
+      </Stack.Protected>
+      <Stack.Protected guard={state.status === 'signed-out' || state.status === 'signed-in'}>
+        <Stack.Screen name="(auth)/reset-password" />
       </Stack.Protected>
       <Stack.Protected guard={state.status === 'must-change-password'}>
         <Stack.Screen name="(password-change)/change-password" />

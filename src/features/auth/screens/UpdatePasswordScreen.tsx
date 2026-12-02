@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { usePreventRemove, useRouter } from 'expo-router';
 
 import { Button, Card, ScrollScreen, Text } from '@/shared/ui';
 
@@ -8,7 +8,11 @@ import { CHANGE_PASSWORD_TITLE, GO_BACK_LABEL } from '../messages';
 
 export function UpdatePasswordScreen() {
   const router = useRouter();
-  const { submit, serverErrors, submissionId, successMessage, isSubmitting } = useChangePassword();
+  const { submit, serverErrors, submissionId, isSuccess, successMessage, isSubmitting } =
+    useChangePassword();
+  // Quien sale a mitad del envío no se entera del resultado. Esto bloquea toda forma de volver
+  // (también el gesto de iOS y el botón de Android), pero no a las guardas si cambia la sesión.
+  usePreventRemove(isSubmitting);
 
   function goBack() {
     // Si se abrió directamente por su dirección no hay pantalla anterior.
@@ -22,7 +26,7 @@ export function UpdatePasswordScreen() {
   return (
     <ScrollScreen>
       <Text variant="title">{CHANGE_PASSWORD_TITLE}</Text>
-      {successMessage ? (
+      {isSuccess ? (
         <Card>
           <Text>{successMessage}</Text>
         </Card>
@@ -34,7 +38,7 @@ export function UpdatePasswordScreen() {
           onSubmit={submit}
         />
       )}
-      <Button label={GO_BACK_LABEL} onPress={goBack} variant="secondary" />
+      <Button label={GO_BACK_LABEL} onPress={goBack} variant="secondary" disabled={isSubmitting} />
     </ScrollScreen>
   );
 }

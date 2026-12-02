@@ -1,10 +1,13 @@
-import { Card, ScrollScreen, Text } from '@/shared/ui';
+import { useRouter } from 'expo-router';
+
+import { Button, Card, ScrollScreen, Text } from '@/shared/ui';
 
 import { LoginForm } from '../components/LoginForm';
 import { useLogin } from '../hooks/useLogin';
-import { SIGN_IN_LABEL } from '../messages';
+import { FORGOT_PASSWORD_LINK_LABEL, SIGN_IN_LABEL } from '../messages';
 
 export function LoginScreen() {
+  const router = useRouter();
   const { submit, serverErrors, submissionId, notice, isSubmitting } = useLogin();
 
   return (
@@ -20,6 +23,11 @@ export function LoginScreen() {
         submissionId={submissionId}
         isSubmitting={isSubmitting}
         onSubmit={submit}
+      />
+      <Button
+        label={FORGOT_PASSWORD_LINK_LABEL}
+        onPress={() => router.push('/forgot-password')}
+        variant="secondary"
       />
     </ScrollScreen>
   );
