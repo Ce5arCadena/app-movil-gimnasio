@@ -37,6 +37,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={state.status === 'signed-in'}>
         <Stack.Screen name="(app)/index" />
+        <Stack.Screen name="(app)/membership-history" />
         <Stack.Screen name="(app)/update-password" />
       </Stack.Protected>
     </Stack>

@@ -29,3 +29,11 @@ export type Membership = StatusDays & {
   // Del más reciente al más antiguo.
   payments: MembershipPayment[];
 };
+
+// Una página del historial. Laravel la entrega dentro de `data`, con su propia lista en `data.data`.
+export type MembershipPage = {
+  current_page: number;
+  last_page: number;
+  total: number;
+  data: Membership[];
+};

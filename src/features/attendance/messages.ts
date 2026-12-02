@@ -1,0 +1,9 @@
+export const ATTENDANCE_TITLE = 'Asistencia de hoy';
+export const CHECK_IN_LABEL = 'Marcar entrada';
+export const CHECK_OUT_LABEL = 'Marcar salida';
+export const NOT_MARKED_MESSAGE = 'Aún no marcas tu entrada hoy.';
+export const NO_ACTIVE_MEMBERSHIP_MESSAGE = 'No tienes una membresía vigente.';
+export const CHECKED_IN_MESSAGE = 'Entrada marcada.';
+export const CHECKED_OUT_MESSAGE = 'Ya terminaste hoy.';
+export const ATTENDANCE_LOAD_ERROR_MESSAGE = 'No pudimos cargar tu asistencia de hoy.';
+export const ATTENDANCE_MARK_ERROR_MESSAGE = 'No pudimos registrar tu asistencia.';
