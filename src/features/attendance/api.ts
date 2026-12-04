@@ -1,6 +1,6 @@
 import { api, type ApiSuccess } from '@/core/api';
 
-import type { AttendanceToday } from './types';
+import type { AttendanceMonth, AttendanceToday } from './types';
 
 export async function getAttendanceToday(): Promise<AttendanceToday> {
   const response = await api.request<ApiSuccess<AttendanceToday>>('GET', '/me/attendance/today');
@@ -17,5 +17,13 @@ export async function markCheckOut(): Promise<AttendanceToday> {
     'PATCH',
     '/me/attendance/check-out',
   );
+  return response.data;
+}
+
+// month: 'AAAA-MM'. Con otro formato el servidor responde 422.
+export async function getAttendanceMonth(month: string): Promise<AttendanceMonth> {
+  const response = await api.request<ApiSuccess<AttendanceMonth>>('GET', '/me/attendance', {
+    query: { month },
+  });
   return response.data;
 }

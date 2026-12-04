@@ -21,14 +21,36 @@ const colorNames = [
   'primary-ink',
   'link',
   'focus',
+  'sel-bg',
 ];
+// Variable de color completa (puede ser transparente), sin soporte de opacidad en la clase.
+const plainColorNames = ['sel-border'];
 const spaceNames = ['xs', 'sm', 'md', 'lg', 'xl', 'touch'];
-const radiusNames = ['sm', 'md', 'lg', 'full'];
+const radiusNames = [
+  'sm',
+  'md',
+  'lg',
+  'full',
+  'field',
+  'button',
+  'card',
+  'sheet',
+  'sheetBottom',
+  'pill',
+];
 const textNames = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl'];
 const fontNames = ['sans', 'sans-medium', 'sans-semibold', 'sans-bold'];
 
 function toVariableMap(prefix, names) {
   return Object.fromEntries(names.map((name) => [name, `var(--${prefix}-${name})`]));
+}
+
+// Los colores usan canales RGB para admitir opacidad en clases (bg-danger/10).
+function toColorMap(names, plainNames) {
+  const withAlpha = Object.fromEntries(
+    names.map((name) => [name, `rgb(var(--color-${name}) / <alpha-value>)`]),
+  );
+  return { ...withAlpha, ...toVariableMap('color', plainNames) };
 }
 
 /** @type {import('tailwindcss').Config} */
@@ -37,7 +59,7 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
-      colors: toVariableMap('color', colorNames),
+      colors: toColorMap(colorNames, plainColorNames),
       spacing: toVariableMap('space', spaceNames),
       borderRadius: toVariableMap('radius', radiusNames),
       fontSize: toVariableMap('text', textNames),

@@ -12,8 +12,12 @@ export type PaymentListProps = {
 export function PaymentList({ payments }: PaymentListProps) {
   return (
     <>
-      <Text variant="label">{PAYMENTS_TITLE}</Text>
-      {payments.length === 0 ? <Text variant="caption">{NO_PAYMENTS_MESSAGE}</Text> : null}
+      <Text role="label">{PAYMENTS_TITLE}</Text>
+      {payments.length === 0 ? (
+        <Text role="bodySm" color="ink-soft">
+          {NO_PAYMENTS_MESSAGE}
+        </Text>
+      ) : null}
       {payments.map((payment) => (
         <AmountRow key={payment.id} label={formatDate(payment.paid_at)} amount={payment.amount} />
       ))}

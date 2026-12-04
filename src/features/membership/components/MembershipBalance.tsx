@@ -16,7 +16,9 @@ export function MembershipBalance({ membership }: MembershipBalanceProps) {
       {membership.payment_status === 'pending' ? (
         <AmountRow label={PENDING_LABEL} amount={membership.pending_amount} />
       ) : (
-        <Text variant="caption">{FULLY_PAID_MESSAGE}</Text>
+        <Text role="bodySm" color="ink-soft">
+          {FULLY_PAID_MESSAGE}
+        </Text>
       )}
     </>
   );

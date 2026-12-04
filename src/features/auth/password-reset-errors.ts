@@ -12,12 +12,12 @@ export function findLinkProblem(failure: Error | null): LinkProblem | undefined 
     return undefined;
   }
   if (failure.status === INVALID_LINK_STATUS) {
-    return { message: failure.message, explanation: EXPIRED_LINK_EXPLANATION };
+    return { kind: 'expired', message: failure.message, explanation: EXPIRED_LINK_EXPLANATION };
   }
   // token y email no tienen campo en el formulario donde mostrar su error.
   const linkError = failure.fieldErrors.token?.[0] ?? failure.fieldErrors.email?.[0];
   if (linkError !== undefined) {
-    return { message: linkError, explanation: DAMAGED_LINK_EXPLANATION };
+    return { kind: 'damaged', message: linkError, explanation: DAMAGED_LINK_EXPLANATION };
   }
   return undefined;
 }

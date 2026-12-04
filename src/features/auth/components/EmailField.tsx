@@ -1,6 +1,6 @@
 import { TextField, type TextFieldProps } from '@/shared/ui';
 
-import { EMAIL_LABEL } from '../messages';
+import { EMAIL_LABEL, EMAIL_PLACEHOLDER } from '../messages';
 
 type EmailFieldProps = Pick<
   TextFieldProps,
@@ -12,6 +12,8 @@ export function EmailField(props: EmailFieldProps) {
     <TextField
       {...props}
       label={EMAIL_LABEL}
+      placeholder={EMAIL_PLACEHOLDER}
+      icon="mail"
       keyboardType="email-address"
       autoCapitalize="none"
       autoCorrect={false}

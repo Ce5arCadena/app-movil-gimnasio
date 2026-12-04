@@ -1,7 +1,7 @@
-import { Button, ErrorMessage } from '@/shared/ui';
+import { Banner, Button } from '@/shared/ui';
 
 import { useFormFields } from '../hooks/useFormFields';
-import { SEND_LINK_LABEL } from '../messages';
+import { SEND_LINK_LABEL, SENDING_LABEL } from '../messages';
 import { getVisiblePasswordRecoveryErrors } from '../password-recovery-errors';
 import type { PasswordRecovery, PasswordRecoveryErrors } from '../types';
 import { EmailField } from './EmailField';
@@ -31,6 +31,7 @@ export function ForgotPasswordForm({
 
   return (
     <>
+      {errors.general ? <Banner tone="danger" message={errors.general} /> : null}
       <EmailField
         value={form.values.email}
         onChangeText={(value) => setValue('email', value)}
@@ -38,8 +39,12 @@ export function ForgotPasswordForm({
         returnKeyType="send"
         onSubmitEditing={submit}
       />
-      {errors.general ? <ErrorMessage message={errors.general} /> : null}
-      <Button label={SEND_LINK_LABEL} onPress={submit} isLoading={isSubmitting} />
+      <Button
+        label={SEND_LINK_LABEL}
+        loadingLabel={SENDING_LABEL}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
     </>
   );
 }

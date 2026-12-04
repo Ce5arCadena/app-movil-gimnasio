@@ -1,7 +1,7 @@
-import { Button, ErrorMessage } from '@/shared/ui';
+import { Banner, Button } from '@/shared/ui';
 
 import { useFormFields } from '../hooks/useFormFields';
-import { SAVE_PASSWORD_LABEL } from '../messages';
+import { SAVE_PASSWORD_LABEL, SAVING_LABEL } from '../messages';
 import { getVisibleNewPasswordErrors } from '../new-password-errors';
 import type { NewPassword, NewPasswordErrors } from '../types';
 import { NewPasswordFields } from './NewPasswordFields';
@@ -31,14 +31,19 @@ export function ResetPasswordForm({
 
   return (
     <>
+      {errors.general ? <Banner tone="danger" message={errors.general} /> : null}
       <NewPasswordFields
         values={form.values}
         errors={errors}
         onChange={setValue}
         onSubmit={submit}
       />
-      {errors.general ? <ErrorMessage message={errors.general} /> : null}
-      <Button label={SAVE_PASSWORD_LABEL} onPress={submit} isLoading={isSubmitting} />
+      <Button
+        label={SAVE_PASSWORD_LABEL}
+        loadingLabel={SAVING_LABEL}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
     </>
   );
 }

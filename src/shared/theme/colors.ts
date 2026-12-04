@@ -54,3 +54,43 @@ export const colorsByScheme: Record<ColorScheme, Record<ColorToken, string>> = {
   light: lightColors,
   dark: darkColors,
 };
+
+// Roles derivados: reutilizan los colores de arriba, no añaden colores a la paleta.
+export type ColorRole =
+  'chart1' | 'chart2' | 'selBg' | 'selBorder' | 'passBadge' | 'modalScrim' | 'onAccentFixed';
+
+// Nombre de color que cualquier componente puede pedir: token de la paleta o rol derivado.
+export type ThemeColorName = ColorToken | ColorRole;
+
+// El velo es DARK_BG al 45 % (0x73 = 115 de 255); no cambia con el esquema.
+const MODAL_SCRIM = `${DARK_BG}73`;
+
+export const roleColorsByScheme: Record<ColorScheme, Record<ColorRole, string>> = {
+  light: {
+    chart1: accent['accent-600'],
+    chart2: accent['accent-400'],
+    selBg: accent['accent-50'],
+    selBorder: 'transparent',
+    passBadge: lightColors.success,
+    modalScrim: MODAL_SCRIM,
+    // Blanco fijo sobre accent-800 (cabecera del pase y del login): no cambia con el esquema.
+    onAccentFixed: WHITE,
+  },
+  dark: {
+    chart1: accent['accent-600'],
+    chart2: accent['accent-200'],
+    selBg: darkColors['surface-2'],
+    selBorder: accent['accent-600'],
+    // El badge del pase vive sobre accent-800 en ambos esquemas: usa el verde del claro.
+    passBadge: lightColors.success,
+    modalScrim: MODAL_SCRIM,
+    onAccentFixed: WHITE,
+  },
+};
+
+export function isColorRole(name: ThemeColorName): name is ColorRole {
+  return name in roleColorsByScheme.light;
+}
+
+// Negro de las sombras: no es un color de interfaz.
+export const SHADOW_BLACK = '#000000';

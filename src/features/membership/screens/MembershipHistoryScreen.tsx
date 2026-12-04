@@ -72,7 +72,7 @@ export function MembershipHistoryScreen() {
 
   return (
     <Screen>
-      <Text variant="title">{HISTORY_TITLE}</Text>
+      <Text role="screenTitle">{HISTORY_TITLE}</Text>
       {/* dismissTo vuelve al inicio sin apilarlo otra vez y también sirve si se abrió esta pantalla directo. */}
       <Button label={BACK_LABEL} onPress={() => router.dismissTo('/')} variant="secondary" />
       <HistoryContent />

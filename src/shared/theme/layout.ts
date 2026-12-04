@@ -14,4 +14,11 @@ export const radius = {
   md: 12,
   lg: 20,
   full: 9999,
+  field: 14,
+  button: 18,
+  card: 24,
+  sheet: 32,
+  // Hojas modales que nacen pegadas al borde inferior.
+  sheetBottom: 36,
+  pill: 22,
 } as const;

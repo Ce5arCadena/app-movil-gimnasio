@@ -1,22 +1,38 @@
-import type { ReactNode } from 'react';
-import { Text as NativeText } from 'react-native';
+import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 
-const variantClasses = {
-  title: 'font-sans-semibold text-2xl text-ink',
-  heading: 'font-sans-semibold text-lg text-ink',
-  body: 'font-sans text-base text-ink',
-  label: 'font-sans-medium text-sm text-ink',
-  caption: 'font-sans text-sm text-ink-soft',
-  error: 'font-sans text-sm text-danger',
-} as const;
+import { getMaxFontSizeMultiplier, typeRole, useThemeColor } from '../theme';
+import type { ThemeColorName, TypeRole } from '../theme';
 
-export type TextVariant = keyof typeof variantClasses;
-
-export type TextProps = {
-  variant?: TextVariant;
-  children: ReactNode;
+// "role" de React Native es el rol de accesibilidad; aquí es el rol tipográfico.
+export type TextProps = Omit<NativeTextProps, 'role'> & {
+  role?: TypeRole;
+  color?: ThemeColorName;
+  // Cifras del mismo ancho: evitan que horas y montos "bailen" al cambiar.
+  tabular?: boolean;
+  uppercase?: boolean;
 };
 
-export function Text({ variant = 'body', children }: TextProps) {
-  return <NativeText className={variantClasses[variant]}>{children}</NativeText>;
+export function Text({
+  role = 'body',
+  color = 'ink',
+  tabular = false,
+  uppercase = false,
+  style,
+  ...rest
+}: TextProps) {
+  const resolvedColor = useThemeColor(color);
+
+  return (
+    <NativeText
+      maxFontSizeMultiplier={getMaxFontSizeMultiplier(role)}
+      style={[
+        typeRole[role],
+        { color: resolvedColor },
+        tabular ? { fontVariant: ['tabular-nums'] } : null,
+        uppercase ? { textTransform: 'uppercase' } : null,
+        style,
+      ]}
+      {...rest}
+    />
+  );
 }

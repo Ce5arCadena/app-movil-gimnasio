@@ -1,9 +1,11 @@
-import { useColorScheme } from 'react-native';
+import { colorsByScheme, isColorRole, roleColorsByScheme, type ThemeColorName } from './colors';
+import { useScheme } from './use-scheme';
 
-import { colorsByScheme, type ColorToken } from './colors';
-
-// Para props que no aceptan clases (ActivityIndicator, placeholderTextColor).
-export function useThemeColor(token: ColorToken): string {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  return colorsByScheme[scheme][token];
+// Para props que no aceptan clases (ActivityIndicator, íconos, texto). Acepta token o rol.
+export function useThemeColor(name: ThemeColorName): string {
+  const scheme = useScheme();
+  if (isColorRole(name)) {
+    return roleColorsByScheme[scheme][name];
+  }
+  return colorsByScheme[scheme][name];
 }

@@ -1,7 +1,7 @@
 import { ActivityIndicator, View } from 'react-native';
 
 import { useThemeColor } from '@/shared/theme';
-import { Button, ErrorMessage } from '@/shared/ui';
+import { Button, ErrorMessage, RETRY_LABEL } from '@/shared/ui';
 
 import { LOAD_MORE_ERROR_MESSAGE } from '../messages';
 
@@ -27,7 +27,7 @@ export function LoadMoreStatus({ isLoading, hasFailed, onRetry }: LoadMoreStatus
     return (
       <View className="items-center gap-sm p-md">
         <ErrorMessage message={LOAD_MORE_ERROR_MESSAGE} />
-        <Button label="Reintentar" onPress={onRetry} variant="secondary" />
+        <Button label={RETRY_LABEL} onPress={onRetry} variant="secondary" />
       </View>
     );
   }

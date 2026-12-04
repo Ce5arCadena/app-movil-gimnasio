@@ -1,30 +1,34 @@
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
+import { sizes, space, useScaledSize } from '../theme';
+import { Icon, type IconName } from './icons';
 import { TextField, type TextFieldProps } from './TextField';
 
-const SHOW_LABEL = 'Mostrar';
-const HIDE_LABEL = 'Ocultar';
+const SHOW_LABEL = 'Mostrar contraseña';
+const HIDE_LABEL = 'Ocultar contraseña';
 
 export type PasswordFieldProps = Omit<
   TextFieldProps,
-  'secureTextEntry' | 'autoCapitalize' | 'autoCorrect' | 'accessory'
->;
+  'secureTextEntry' | 'autoCapitalize' | 'autoCorrect' | 'trailing' | 'icon'
+> & {
+  icon?: IconName;
+};
 
 // Campo de contraseña: oculto al aparecer y cada uno decide por separado si se muestra.
-export function PasswordField(props: PasswordFieldProps) {
+export function PasswordField({ icon = 'lock', ...props }: PasswordFieldProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
     <TextField
       {...props}
+      icon={icon}
       secureTextEntry={!isVisible}
       // También con el texto a la vista: el teclado no debe cambiar mayúsculas ni palabras.
       autoCapitalize="none"
       autoCorrect={false}
-      accessory={
+      trailing={
         <VisibilityToggle
-          fieldLabel={props.label}
           isVisible={isVisible}
           onPress={() => setIsVisible((current) => !current)}
         />
@@ -34,25 +38,24 @@ export function PasswordField(props: PasswordFieldProps) {
 }
 
 type VisibilityToggleProps = {
-  fieldLabel: string;
   isVisible: boolean;
   onPress: () => void;
 };
 
 // Para que pulsarlo no cierre el teclado, un contenedor con scroll debe usar
 // keyboardShouldPersistTaps="handled".
-function VisibilityToggle({ fieldLabel, isVisible, onPress }: VisibilityToggleProps) {
-  const actionLabel = isVisible ? HIDE_LABEL : SHOW_LABEL;
+function VisibilityToggle({ isVisible, onPress }: VisibilityToggleProps) {
+  const scaled = useScaledSize();
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      // Nombra el campo porque puede haber varios controles iguales en la pantalla.
-      accessibilityLabel={`${actionLabel} ${fieldLabel}`}
-      className="min-h-touch min-w-touch items-center justify-center px-sm"
+      accessibilityLabel={isVisible ? HIDE_LABEL : SHOW_LABEL}
+      hitSlop={space.xs}
+      className="min-h-touch min-w-touch items-center justify-center rounded-md active:bg-surface-2"
     >
-      <Text className="font-sans-medium text-sm text-link">{actionLabel}</Text>
+      <Icon name={isVisible ? 'eyeOff' : 'eye'} size={scaled(sizes.iconLg)} color="ink-soft" />
     </Pressable>
   );
 }

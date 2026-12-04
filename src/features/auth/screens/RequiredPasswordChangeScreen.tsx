@@ -1,10 +1,18 @@
 import { useSession } from '@/core/session';
-import { Button, ScrollScreen, Text } from '@/shared/ui';
+import { Button, ScrollScreen } from '@/shared/ui';
 
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
+import { PasswordFormIntro } from '../components/PasswordFormIntro';
 import { useChangePassword } from '../hooks/useChangePassword';
 import { useLogout } from '../hooks/useLogout';
-import { CHANGE_PASSWORD_TITLE, REQUIRED_CHANGE_EXPLANATION, SIGN_OUT_LABEL } from '../messages';
+import {
+  REQUIRED_CHANGE_EXPLANATION,
+  REQUIRED_CHANGE_TITLE,
+  SAVE_AND_CONTINUE_LABEL,
+  SIGN_OUT_LABEL,
+  TEMPORARY_PASSWORD_LABEL,
+  TEMPORARY_PASSWORD_PLACEHOLDER,
+} from '../messages';
 
 export function RequiredPasswordChangeScreen() {
   const { completePasswordChange } = useSession();
@@ -15,9 +23,11 @@ export function RequiredPasswordChangeScreen() {
 
   return (
     <ScrollScreen>
-      <Text variant="title">{CHANGE_PASSWORD_TITLE}</Text>
-      <Text>{REQUIRED_CHANGE_EXPLANATION}</Text>
+      <PasswordFormIntro title={REQUIRED_CHANGE_TITLE} subtitle={REQUIRED_CHANGE_EXPLANATION} />
       <ChangePasswordForm
+        currentPasswordLabel={TEMPORARY_PASSWORD_LABEL}
+        currentPasswordPlaceholder={TEMPORARY_PASSWORD_PLACEHOLDER}
+        submitLabel={SAVE_AND_CONTINUE_LABEL}
         serverErrors={serverErrors}
         submissionId={submissionId}
         isSubmitting={isSubmitting}
@@ -28,7 +38,8 @@ export function RequiredPasswordChangeScreen() {
         label={SIGN_OUT_LABEL}
         onPress={signOut}
         isLoading={isSigningOut}
-        variant="secondary"
+        variant="ghost"
+        icon="logout"
       />
     </ScrollScreen>
   );

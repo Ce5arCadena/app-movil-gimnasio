@@ -1,10 +1,17 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 
-import { Button, Card, ScrollScreen, Text } from '@/shared/ui';
+import { Banner, ScreenHeader, ScrollScreen } from '@/shared/ui';
 
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { useChangePassword } from '../hooks/useChangePassword';
-import { CHANGE_PASSWORD_TITLE, GO_BACK_LABEL } from '../messages';
+import {
+  CHANGE_PASSWORD_EXPLANATION,
+  CHANGE_PASSWORD_LABEL,
+  CHANGE_PASSWORD_TITLE,
+  CURRENT_PASSWORD_LABEL,
+  CURRENT_PASSWORD_PLACEHOLDER,
+  HOME_LABEL,
+} from '../messages';
 
 export function UpdatePasswordScreen() {
   const router = useRouter();
@@ -25,20 +32,26 @@ export function UpdatePasswordScreen() {
 
   return (
     <ScrollScreen>
-      <Text variant="title">{CHANGE_PASSWORD_TITLE}</Text>
+      {/* Hoy solo se abre desde el inicio. */}
+      <ScreenHeader
+        title={CHANGE_PASSWORD_TITLE}
+        subtitle={CHANGE_PASSWORD_EXPLANATION}
+        backLabel={HOME_LABEL}
+        onBack={goBack}
+      />
       {isSuccess ? (
-        <Card>
-          <Text>{successMessage}</Text>
-        </Card>
+        <Banner tone="success" message={successMessage} />
       ) : (
         <ChangePasswordForm
+          currentPasswordLabel={CURRENT_PASSWORD_LABEL}
+          currentPasswordPlaceholder={CURRENT_PASSWORD_PLACEHOLDER}
+          submitLabel={CHANGE_PASSWORD_LABEL}
           serverErrors={serverErrors}
           submissionId={submissionId}
           isSubmitting={isSubmitting}
           onSubmit={submit}
         />
       )}
-      <Button label={GO_BACK_LABEL} onPress={goBack} variant="secondary" disabled={isSubmitting} />
     </ScrollScreen>
   );
 }

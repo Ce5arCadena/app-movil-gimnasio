@@ -18,25 +18,41 @@ export function findMissingNewPassword({
   return errors;
 }
 
-// Solo juzga lo ya escrito; los campos vacíos son cosa de findMissingNewPassword.
-export function findInvalidNewPassword({
-  password,
-  password_confirmation,
-}: NewPassword): NewPasswordErrors {
-  const errors: NewPasswordErrors = {};
+// Solo juzgan lo ya escrito; los campos vacíos son cosa de findMissingNewPassword.
+function findWeakPassword({ password }: NewPassword): NewPasswordErrors {
   const brokenRule = getBrokenPasswordRules(password)[0];
   if (password !== '' && brokenRule) {
-    errors.password = brokenRule.message;
+    return { password: brokenRule.message };
   }
+  return {};
+}
+
+function findMismatch({ password, password_confirmation }: NewPassword): NewPasswordErrors {
   if (password_confirmation !== '' && !passwordsMatch(password, password_confirmation)) {
-    errors.password_confirmation = PASSWORD_MISMATCH_MESSAGE;
+    return { password_confirmation: PASSWORD_MISMATCH_MESSAGE };
   }
-  return errors;
+  return {};
 }
 
 // Avisa antes de enviar; el servidor vuelve a validar.
 export function validateNewPassword(newPassword: NewPassword): NewPasswordErrors {
-  return { ...findMissingNewPassword(newPassword), ...findInvalidNewPassword(newPassword) };
+  return {
+    ...findMissingNewPassword(newPassword),
+    ...findWeakPassword(newPassword),
+    ...findMismatch(newPassword),
+  };
+}
+
+// Lo escrito que se juzga al momento. Las reglas de la contraseña las va marcando la lista de
+// requisitos mientras se escribe; el campo solo las nombra cuando un envío las incumple.
+export function findInvalidNewPassword(
+  newPassword: NewPassword,
+  hasTriedSubmit: boolean,
+): NewPasswordErrors {
+  return {
+    ...(hasTriedSubmit ? findWeakPassword(newPassword) : {}),
+    ...findMismatch(newPassword),
+  };
 }
 
 // Qué errores se ven al crear la contraseña. Lo escrito se juzga al momento; lo obligatorio
@@ -49,6 +65,6 @@ export function getVisibleNewPasswordErrors(
   return {
     ...dropOutdatedErrors(form, serverErrors, submissionId),
     ...(form.hasTriedSubmit ? findMissingNewPassword(form.values) : {}),
-    ...findInvalidNewPassword(form.values),
+    ...findInvalidNewPassword(form.values, form.hasTriedSubmit),
   };
 }

@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import type { TextInputInstance } from 'react-native';
 
-import { Button, ErrorMessage, PasswordField } from '@/shared/ui';
+import { Banner, Button, PasswordField } from '@/shared/ui';
 
 import { useFormFields } from '../hooks/useFormFields';
-import { CHANGE_PASSWORD_LABEL, CURRENT_PASSWORD_LABEL } from '../messages';
+import { SAVING_LABEL } from '../messages';
 import { getVisiblePasswordChangeErrors } from '../password-change-errors';
 import type { PasswordChange, PasswordChangeErrors } from '../types';
 import { NewPasswordFields } from './NewPasswordFields';
@@ -16,6 +16,10 @@ const EMPTY_PASSWORD_CHANGE: PasswordChange = {
 };
 
 type ChangePasswordFormProps = {
+  // El mismo formulario sirve al cambio obligatorio (contraseña temporal) y al voluntario.
+  currentPasswordLabel: string;
+  currentPasswordPlaceholder: string;
+  submitLabel: string;
   serverErrors: PasswordChangeErrors;
   // Identifica el envío del que hablan serverErrors.
   submissionId: number;
@@ -24,6 +28,9 @@ type ChangePasswordFormProps = {
 };
 
 export function ChangePasswordForm({
+  currentPasswordLabel,
+  currentPasswordPlaceholder,
+  submitLabel,
   serverErrors,
   submissionId,
   isSubmitting,
@@ -39,8 +46,11 @@ export function ChangePasswordForm({
 
   return (
     <>
+      {errors.general ? <Banner tone="danger" message={errors.general} /> : null}
       <PasswordField
-        label={CURRENT_PASSWORD_LABEL}
+        label={currentPasswordLabel}
+        placeholder={currentPasswordPlaceholder}
+        icon="key"
         value={form.values.current_password}
         onChangeText={(value) => setValue('current_password', value)}
         error={errors.current_password}
@@ -57,8 +67,12 @@ export function ChangePasswordForm({
         onChange={setValue}
         onSubmit={submit}
       />
-      {errors.general ? <ErrorMessage message={errors.general} /> : null}
-      <Button label={CHANGE_PASSWORD_LABEL} onPress={submit} isLoading={isSubmitting} />
+      <Button
+        label={submitLabel}
+        loadingLabel={SAVING_LABEL}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
     </>
   );
 }

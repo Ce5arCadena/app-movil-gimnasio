@@ -1,12 +1,18 @@
-import { Button, Card, ErrorMessage, Text, type ButtonProps } from '@/shared/ui';
+import type { IconName } from '@/shared/ui';
 
-import { FORGOT_PASSWORD_TITLE } from '../messages';
+import { FORGOT_PASSWORD_LINK_LABEL } from '../messages';
 import type { LinkProblem } from '../types';
+import { ResultScreen, type ResultAction } from './ResultScreen';
+
+const problemIcons: Record<LinkProblem['kind'], IconName> = {
+  damaged: 'linkBroken',
+  expired: 'linkExpired',
+};
 
 type ResetLinkProblemProps = {
   problem: LinkProblem;
   onForgotPassword: () => void;
-  leave: Pick<ButtonProps, 'label' | 'onPress'>;
+  leave: ResultAction;
   isSigningOut: boolean;
 };
 
@@ -18,13 +24,17 @@ export function ResetLinkProblem({
   isSigningOut,
 }: ResetLinkProblemProps) {
   return (
-    <>
-      <Card>
-        <ErrorMessage message={problem.message} />
-        <Text>{problem.explanation}</Text>
-      </Card>
-      <Button label={FORGOT_PASSWORD_TITLE} onPress={onForgotPassword} isLoading={isSigningOut} />
-      <Button {...leave} variant="secondary" disabled={isSigningOut} />
-    </>
+    <ResultScreen
+      icon={problemIcons[problem.kind]}
+      tone="warning"
+      title={problem.message}
+      message={problem.explanation}
+      primary={{
+        label: FORGOT_PASSWORD_LINK_LABEL,
+        onPress: onForgotPassword,
+        isLoading: isSigningOut,
+      }}
+      secondary={leave}
+    />
   );
 }

@@ -21,5 +21,7 @@ export function useForgotPassword() {
     isSuccess: mutation.isSuccess,
     successMessage: mutation.data || RECOVERY_REQUESTED_MESSAGE,
     isSubmitting,
+    // Vuelve al formulario vacío para pedir el enlace con otro correo.
+    reset: mutation.reset,
   };
 }

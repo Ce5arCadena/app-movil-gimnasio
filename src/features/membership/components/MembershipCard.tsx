@@ -15,10 +15,12 @@ export type MembershipCardProps = {
 export function MembershipCard({ membership }: MembershipCardProps) {
   return (
     <Card>
-      <Text variant="heading">{membership.plan.name}</Text>
-      <Text variant="caption">{STATUS_LABELS[membership.status]}</Text>
-      <Text variant="body">{describeDays(membership)}</Text>
-      <Text variant="caption">
+      <Text role="sectionTitle">{membership.plan.name}</Text>
+      <Text role="bodySm" color="ink-soft">
+        {STATUS_LABELS[membership.status]}
+      </Text>
+      <Text role="body">{describeDays(membership)}</Text>
+      <Text role="bodySm" color="ink-soft">
         {formatDate(membership.start_date)} al {formatDate(membership.end_date)}
       </Text>
       <MembershipBalance membership={membership} />

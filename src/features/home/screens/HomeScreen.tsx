@@ -6,7 +6,7 @@ import { MembershipSection } from '../components/MembershipSection';
 
 export function HomeScreen() {
   return (
-    <ScrollScreen>
+    <ScrollScreen bottom="tabs">
       <AttendanceCard />
       <MembershipSection />
       <AccountActions />

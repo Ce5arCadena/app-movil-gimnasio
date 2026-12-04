@@ -1,6 +1,8 @@
 import { formatTime } from '@/shared/lib';
 
 import {
+  CHECK_IN_TIME_LABEL,
+  CHECK_OUT_TIME_LABEL,
   CHECKED_IN_MESSAGE,
   CHECKED_OUT_MESSAGE,
   NO_ACTIVE_MEMBERSHIP_MESSAGE,
@@ -26,6 +28,14 @@ export function getAttendanceAction(today: AttendanceToday): AttendanceAction | 
   }
 }
 
+export function describeCheckIn(checkInAt: string): string {
+  return `${CHECK_IN_TIME_LABEL}: ${formatTime(checkInAt)}`;
+}
+
+export function describeCheckOut(checkOutAt: string): string {
+  return `${CHECK_OUT_TIME_LABEL}: ${formatTime(checkOutAt)}`;
+}
+
 export function describeAttendance(today: AttendanceToday): AttendanceSummary {
   switch (today.status) {
     case 'not_marked':
@@ -34,14 +44,11 @@ export function describeAttendance(today: AttendanceToday): AttendanceSummary {
       }
       return { headline: NOT_MARKED_MESSAGE, detail: null };
     case 'checked_in':
-      return {
-        headline: CHECKED_IN_MESSAGE,
-        detail: `Entrada: ${formatTime(today.check_in_at)}`,
-      };
+      return { headline: CHECKED_IN_MESSAGE, detail: describeCheckIn(today.check_in_at) };
     case 'checked_out':
       return {
         headline: CHECKED_OUT_MESSAGE,
-        detail: `Entrada: ${formatTime(today.check_in_at)} · Salida: ${formatTime(today.check_out_at)}`,
+        detail: `${describeCheckIn(today.check_in_at)} · ${describeCheckOut(today.check_out_at)}`,
       };
   }
 }

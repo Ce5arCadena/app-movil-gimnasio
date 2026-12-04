@@ -13,3 +13,19 @@ export type AttendanceToday = TodayBase &
   );
 
 export type AttendanceAction = 'check-in' | 'check-out';
+
+export type AttendanceDay = {
+  // AAAA-MM-DD
+  date: string;
+  check_in_at: string;
+  check_out_at: string | null;
+  // Lo calcula el servidor: solo es true en días pasados sin salida (hoy sin salida llega false).
+  without_check_out: boolean;
+};
+
+export type AttendanceMonth = {
+  // AAAA-MM
+  month: string;
+  visits: number;
+  days: AttendanceDay[];
+};

@@ -39,6 +39,8 @@ export type ResetLink = {
 export type PasswordReset = ResetLink & NewPassword;
 
 export type LinkProblem = {
+  // Incompleto o dañado, o vencido o ya usado.
+  kind: 'damaged' | 'expired';
   message: string;
   explanation: string;
 };

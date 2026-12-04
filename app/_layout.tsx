@@ -7,7 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SessionQueryProvider } from '@/core/query';
 import { SessionProvider, useSession } from '@/core/session';
 import { ConnectionErrorScreen, SessionLoadingScreen } from '@/features/auth';
-import { ThemeProvider, useAppFonts } from '@/shared/theme';
+import { ThemeProvider, useAppFonts, useThemeColor } from '@/shared/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,6 +15,7 @@ SplashScreen.preventAutoHideAsync();
 // index no llevan _layout: la redirección apuntaría al grupo y "/(auth)" no se puede resolver.
 function RootNavigator() {
   const { state } = useSession();
+  const backgroundColor = useThemeColor('bg');
 
   if (state.status === 'loading') {
     return <SessionLoadingScreen />;
@@ -24,7 +25,7 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor } }}>
       <Stack.Protected guard={state.status === 'signed-out'}>
         <Stack.Screen name="(auth)/login" />
         <Stack.Screen name="(auth)/forgot-password" />
@@ -36,7 +37,7 @@ function RootNavigator() {
         <Stack.Screen name="(password-change)/change-password" />
       </Stack.Protected>
       <Stack.Protected guard={state.status === 'signed-in'}>
-        <Stack.Screen name="(app)/index" />
+        <Stack.Screen name="(app)/(tabs)" />
         <Stack.Screen name="(app)/membership-history" />
         <Stack.Screen name="(app)/update-password" />
       </Stack.Protected>

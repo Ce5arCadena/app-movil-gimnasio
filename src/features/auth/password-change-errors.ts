@@ -34,6 +34,6 @@ export function getVisiblePasswordChangeErrors(
   return {
     ...dropOutdatedErrors(form, serverErrors, submissionId),
     ...(form.hasTriedSubmit ? findMissingFields(form.values) : {}),
-    ...findInvalidNewPassword(form.values),
+    ...findInvalidNewPassword(form.values, form.hasTriedSubmit),
   };
 }

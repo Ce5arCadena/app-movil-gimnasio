@@ -11,8 +11,10 @@ export type AmountRowProps = {
 export function AmountRow({ label, amount }: AmountRowProps) {
   return (
     <View className="flex-row items-center justify-between gap-md">
-      <Text variant="caption">{label}</Text>
-      <Text variant="label">{formatAmount(amount)}</Text>
+      <Text role="bodySm" color="ink-soft">
+        {label}
+      </Text>
+      <Text role="label">{formatAmount(amount)}</Text>
     </View>
   );
 }

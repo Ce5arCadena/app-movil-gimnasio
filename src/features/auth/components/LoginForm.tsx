@@ -1,11 +1,17 @@
 import { useRef } from 'react';
-import type { TextInputInstance } from 'react-native';
+import { View, type TextInputInstance } from 'react-native';
 
-import { Button, ErrorMessage, PasswordField } from '@/shared/ui';
+import { Banner, Button, PasswordField } from '@/shared/ui';
 
 import { useFormFields } from '../hooks/useFormFields';
 import { getVisibleLoginErrors } from '../login-errors';
-import { PASSWORD_LABEL, SIGN_IN_LABEL } from '../messages';
+import {
+  FORGOT_PASSWORD_LINK_LABEL,
+  PASSWORD_LABEL,
+  PASSWORD_PLACEHOLDER,
+  SIGN_IN_LABEL,
+  SIGNING_IN_LABEL,
+} from '../messages';
 import type { LoginCredentials, LoginErrors } from '../types';
 import { EmailField } from './EmailField';
 
@@ -17,9 +23,16 @@ type LoginFormProps = {
   submissionId: number;
   isSubmitting: boolean;
   onSubmit: (credentials: LoginCredentials) => void;
+  onForgotPassword: () => void;
 };
 
-export function LoginForm({ serverErrors, submissionId, isSubmitting, onSubmit }: LoginFormProps) {
+export function LoginForm({
+  serverErrors,
+  submissionId,
+  isSubmitting,
+  onSubmit,
+  onForgotPassword,
+}: LoginFormProps) {
   const { form, setValue, submit } = useFormFields<keyof LoginCredentials>({
     initialValues: EMPTY_CREDENTIALS,
     submissionId,
@@ -30,6 +43,7 @@ export function LoginForm({ serverErrors, submissionId, isSubmitting, onSubmit }
 
   return (
     <>
+      {errors.general ? <Banner tone="danger" message={errors.general} /> : null}
       <EmailField
         value={form.values.email}
         onChangeText={(value) => setValue('email', value)}
@@ -41,6 +55,7 @@ export function LoginForm({ serverErrors, submissionId, isSubmitting, onSubmit }
       <PasswordField
         ref={passwordInput}
         label={PASSWORD_LABEL}
+        placeholder={PASSWORD_PLACEHOLDER}
         value={form.values.password}
         onChangeText={(value) => setValue('password', value)}
         error={errors.password}
@@ -49,8 +64,21 @@ export function LoginForm({ serverErrors, submissionId, isSubmitting, onSubmit }
         returnKeyType="go"
         onSubmitEditing={submit}
       />
-      {errors.general ? <ErrorMessage message={errors.general} /> : null}
-      <Button label={SIGN_IN_LABEL} onPress={submit} isLoading={isSubmitting} />
+      <View className="-my-xs self-end">
+        <Button
+          label={FORGOT_PASSWORD_LINK_LABEL}
+          onPress={onForgotPassword}
+          variant="ghost"
+          size="sm"
+          fullWidth={false}
+        />
+      </View>
+      <Button
+        label={SIGN_IN_LABEL}
+        loadingLabel={SIGNING_IN_LABEL}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
     </>
   );
 }

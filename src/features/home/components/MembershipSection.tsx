@@ -16,17 +16,17 @@ export function MembershipSection() {
   const { data, error, isPending, refetch } = useCurrentMembership();
 
   if (isPending) {
-    return <LoadingIndicator />;
+    return <LoadingIndicator layout="inline" />;
   }
 
   // Ya no está cargando y no hay dato (ni siquiera null): la consulta falló.
   if (data === undefined) {
     const message = isApiError(error) ? error.message : MEMBERSHIP_LOAD_ERROR_MESSAGE;
-    return <ErrorState message={message} onRetry={refetch} />;
+    return <ErrorState message={message} onRetry={refetch} layout="inline" />;
   }
 
   if (data === null) {
-    return <EmptyState message={NO_MEMBERSHIPS_MESSAGE} />;
+    return <EmptyState message={NO_MEMBERSHIPS_MESSAGE} layout="inline" />;
   }
 
   return (
