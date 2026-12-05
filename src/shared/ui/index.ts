@@ -15,10 +15,11 @@ export {
   type PasswordRequirement,
   type PasswordRequirementsProps,
 } from './PasswordRequirements';
-export { Screen, type ScreenProps } from './Screen';
+export { Screen, SCREEN_PADDING_X, type ScreenProps } from './Screen';
 export { ScreenHeader, type ScreenHeaderProps } from './ScreenHeader';
 export { ScrollScreen } from './ScrollScreen';
 export { Skeleton, type SkeletonProps } from './Skeleton';
+export { ShieldFab, type ShieldFabProps } from './ShieldFab';
 export { TabBar, type TabBarItem, type TabBarProps } from './TabBar';
 export { Text, type TextProps } from './Text';
 export { TextField, type TextFieldProps } from './TextField';

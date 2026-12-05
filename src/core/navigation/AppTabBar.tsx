@@ -16,15 +16,16 @@ export function AppTabBar({ state, emitter, navigateToTab }: AppTabBarProps) {
   function handleSelect(index: number) {
     const tab = APP_TABS[index];
     const route = state.routes.find((candidate) => candidate.name === tab?.routeName);
-    if (route === undefined || index === activeIndex) {
+    if (route === undefined) {
       return;
     }
+    // También al tocar la pestaña activa: Expo Router puede reaccionar (por ejemplo, volver arriba).
     const event = emitter.emit({
       type: 'tabPress',
       target: route.key,
       canPreventDefault: true,
     });
-    if (!event.defaultPrevented) {
+    if (!event.defaultPrevented && index !== activeIndex) {
       navigateToTab(route.key);
     }
   }

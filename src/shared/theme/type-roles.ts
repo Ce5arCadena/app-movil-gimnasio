@@ -5,13 +5,14 @@ import { fontFamily } from './typography';
 export const typeRole = {
   display: {
     fontSize: 64,
-    lineHeight: 64,
+    // Poppins tiene ascendente alto: con lineHeight igual al tamaño iOS recorta el glifo.
+    lineHeight: 76,
     fontFamily: fontFamily['sans-bold'],
     letterSpacing: -2.2,
   },
   metric: {
     fontSize: 44,
-    lineHeight: 48,
+    lineHeight: 54,
     fontFamily: fontFamily['sans-bold'],
     letterSpacing: -1.3,
   },

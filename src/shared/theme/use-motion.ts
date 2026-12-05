@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
   Easing,
   FadeIn,
@@ -48,12 +49,16 @@ export function useMotion() {
       .delay(delay);
   }
 
-  function slide(to: number) {
-    if (reduce) {
-      return withTiming(to, { duration: 0 });
-    }
-    return withSpring(to, spring.tab);
-  }
+  // Estable entre renders: se usa como dependencia de efectos.
+  const slide = useCallback(
+    (to: number) => {
+      if (reduce) {
+        return withTiming(to, { duration: 0 });
+      }
+      return withSpring(to, spring.tab);
+    },
+    [reduce],
+  );
 
   function press(isDown: boolean) {
     if (reduce) {

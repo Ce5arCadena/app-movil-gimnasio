@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import {
 } from '../theme';
 import { Icon, type IconName } from './icons';
 import { Text } from './Text';
+import { useTabDrag } from './use-tab-drag';
 
 const TAB_ICON_SIZE = 23;
 const ACTIVE_STROKE_WIDTH = 2.1;
@@ -38,7 +39,7 @@ export type TabBarProps = {
 // Barra flotante de cápsula. No sabe de rutas: dibuja las pestañas y avisa cuál se toca.
 export function TabBar({ items, activeIndex, onSelect }: TabBarProps) {
   const elevations = useElevations();
-  const motion = useMotion();
+  const { slide } = useMotion();
   const scaled = useScaledSize();
   const isDark = useScheme() === 'dark';
   const { bottom: bottomInset } = useSafeAreaInsets();
@@ -47,15 +48,42 @@ export function TabBar({ items, activeIndex, onSelect }: TabBarProps) {
 
   const [rowWidth, setRowWidth] = useState(0);
   const indicatorX = useSharedValue(0);
+  const isIndicatorPlaced = useRef(false);
   const itemWidth = rowWidth / items.length;
+
+  const { setRow, panHandlers, dragIndex } = useTabDrag({
+    itemCount: items.length,
+    itemWidth,
+    onDragMove: (x) => indicatorX.set(x),
+    onDragEnd: handleDragEnd,
+  });
+  // Mientras se arrastra se resalta la pestaña bajo el dedo; si no, la activa.
+  const highlightedIndex = dragIndex ?? activeIndex;
 
   // El resorte se lanza desde JS (respeta "reducir movimiento"), así que no puede ir dentro de un
   // worklet derivado: se dispara cuando cambia la pestaña activa o el ancho medido.
+  // La primera medición se fija directo: no debe deslizarse desde el borde.
   useEffect(() => {
-    indicatorX.set(motion.slide(activeIndex * itemWidth));
-    // motion se crea en cada render: solo su `reduce` debe relanzar el resorte.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIndex, itemWidth, indicatorX, motion.reduce]);
+    if (itemWidth === 0) {
+      return;
+    }
+    const target = activeIndex * itemWidth;
+    if (isIndicatorPlaced.current) {
+      indicatorX.set(slide(target));
+    } else {
+      indicatorX.set(target);
+      isIndicatorPlaced.current = true;
+    }
+  }, [activeIndex, itemWidth, indicatorX, slide]);
+
+  function handleDragEnd(index: number | null) {
+    // El indicador vuelve a la pestaña activa. Si onSelect navega, el efecto de arriba lo lleva a la
+    // nueva; si la navegación se cancela, ya queda en su sitio.
+    indicatorX.set(slide(activeIndex * itemWidth));
+    if (index !== null) {
+      onSelect(index);
+    }
+  }
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: indicatorX.value }],
@@ -80,7 +108,13 @@ export function TabBar({ items, activeIndex, onSelect }: TabBarProps) {
         className={`rounded-full border-[1.5px] bg-surface ${isDark ? 'border-border' : 'border-transparent'}`}
         style={[{ height: scaled(sizes.tabBarHeight), padding: CAPSULE_INSET }, elevations.tab]}
       >
-        <View className="flex-1 flex-row" onLayout={handleLayout}>
+        <View
+          ref={setRow}
+          collapsable={false}
+          className="flex-1 flex-row"
+          onLayout={handleLayout}
+          {...panHandlers}
+        >
           {rowWidth > 0 ? (
             <Animated.View
               pointerEvents="none"
@@ -102,7 +136,8 @@ export function TabBar({ items, activeIndex, onSelect }: TabBarProps) {
           ) : null}
           {items.map((item, index) => {
             const isActive = index === activeIndex;
-            const color = isActive ? 'link' : 'ink-faint';
+            const isHighlighted = index === highlightedIndex;
+            const color = isHighlighted ? 'link' : 'ink-faint';
             return (
               <Pressable
                 key={item.key}
@@ -116,7 +151,7 @@ export function TabBar({ items, activeIndex, onSelect }: TabBarProps) {
                   name={item.icon}
                   size={TAB_ICON_SIZE}
                   color={color}
-                  strokeWidth={isActive ? ACTIVE_STROKE_WIDTH : INACTIVE_STROKE_WIDTH}
+                  strokeWidth={isHighlighted ? ACTIVE_STROKE_WIDTH : INACTIVE_STROKE_WIDTH}
                 />
                 <Text role="tab" color={color}>
                   {item.label}

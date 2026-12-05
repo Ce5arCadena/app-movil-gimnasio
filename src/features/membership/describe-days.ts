@@ -5,6 +5,24 @@ function formatDays(count: number): string {
   return count === 1 ? '1 día' : `${count} días`;
 }
 
+export type DaysParts = {
+  before: string;
+  count: string;
+  after: string;
+};
+
+const FIRST_NUMBER = /^(.*?)(\d+)(.*)$/;
+
+// Parte el texto de días solo para la tipografía ("Te quedan" / "19" / "días"). Sin número devuelve null.
+export function splitDaysText(text: string): DaysParts | null {
+  const match = FIRST_NUMBER.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const [, before = '', count = '', after = ''] = match;
+  return { before: before.trim(), count, after: after.trim() };
+}
+
 // Los días ya vienen calculados por el servidor: aquí solo se convierten en texto.
 export function describeDays(membership: Membership): string {
   switch (membership.status) {

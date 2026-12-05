@@ -1,25 +1,40 @@
-import { Text } from '@/shared/ui';
+import { View } from 'react-native';
 
-import { FULLY_PAID_MESSAGE, PAID_LABEL, PENDING_LABEL, TOTAL_LABEL } from '../messages';
+import { formatAmount } from '@/shared/lib';
+import { Badge, Text } from '@/shared/ui';
+
+import { FULLY_PAID_MESSAGE, OF_LABEL, PAID_LABEL, PENDING_LABEL } from '../messages';
 import type { Membership } from '../types';
-import { AmountRow } from './AmountRow';
 
 export type MembershipBalanceProps = {
   membership: Membership;
 };
 
+// Los montos y el estado de pago ya vienen del servidor: solo se muestran.
 export function MembershipBalance({ membership }: MembershipBalanceProps) {
+  const isPending = membership.payment_status === 'pending';
+
   return (
-    <>
-      <AmountRow label={TOTAL_LABEL} amount={membership.total_amount} />
-      <AmountRow label={PAID_LABEL} amount={membership.paid_amount} />
-      {membership.payment_status === 'pending' ? (
-        <AmountRow label={PENDING_LABEL} amount={membership.pending_amount} />
-      ) : (
-        <Text role="bodySm" color="ink-soft">
-          {FULLY_PAID_MESSAGE}
+    <View className="flex-row flex-wrap items-center justify-between gap-md">
+      <View>
+        <Text role="caption" color="ink-soft">
+          {PAID_LABEL}
         </Text>
+        <Text role="sectionTitle" tabular>
+          {formatAmount(membership.paid_amount)}{' '}
+          <Text role="label" tabular color="ink-soft">
+            {OF_LABEL} {formatAmount(membership.total_amount)}
+          </Text>
+        </Text>
+      </View>
+      {isPending ? (
+        <Badge
+          label={`${PENDING_LABEL} ${formatAmount(membership.pending_amount)}`}
+          tone="warning"
+        />
+      ) : (
+        <Badge label={FULLY_PAID_MESSAGE} tone="success" />
       )}
-    </>
+    </View>
   );
 }

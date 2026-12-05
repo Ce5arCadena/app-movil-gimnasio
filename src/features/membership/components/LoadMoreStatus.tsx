@@ -1,36 +1,61 @@
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
-import { useThemeColor } from '@/shared/theme';
-import { Button, ErrorMessage, RETRY_LABEL } from '@/shared/ui';
+import { sizes, useScaledSize } from '@/shared/theme';
+import { Banner, Icon, RETRY_LABEL, Text } from '@/shared/ui';
 
-import { LOAD_MORE_ERROR_MESSAGE } from '../messages';
+import {
+  LOAD_MORE_ERROR_MESSAGE,
+  LOADING_MORE_MESSAGE,
+  NO_MORE_MEMBERSHIPS_MESSAGE,
+} from '../messages';
+
+export type LoadMoreState = 'idle' | 'loading' | 'error' | 'end';
 
 export type LoadMoreStatusProps = {
-  isLoading: boolean;
-  hasFailed: boolean;
+  state: LoadMoreState;
   onRetry: () => void;
 };
 
-// Pie de la lista: lo ya cargado se queda arriba; aquí solo se ve el avance o el fallo de la siguiente página.
-export function LoadMoreStatus({ isLoading, hasFailed, onRetry }: LoadMoreStatusProps) {
-  const spinnerColor = useThemeColor('primary');
+// Pie de la lista: lo ya cargado se queda arriba; aquí solo se ve el avance, el fallo o el final.
+export function LoadMoreStatus({ state, onRetry }: LoadMoreStatusProps) {
+  const scaled = useScaledSize();
 
-  if (isLoading) {
-    return (
-      <View className="items-center p-md">
-        <ActivityIndicator color={spinnerColor} />
-      </View>
-    );
+  switch (state) {
+    case 'loading':
+      return (
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={LOADING_MORE_MESSAGE}
+          className="flex-row items-center justify-center gap-sm py-md"
+        >
+          <Icon name="clock" size={scaled(sizes.iconMd)} color="focus" />
+          <Text role="bodySm" color="ink-soft">
+            {LOADING_MORE_MESSAGE}
+          </Text>
+        </View>
+      );
+    case 'error':
+      return (
+        <View className="py-md">
+          <Banner
+            tone="danger"
+            message={LOAD_MORE_ERROR_MESSAGE}
+            actionLabel={RETRY_LABEL}
+            onAction={onRetry}
+          />
+        </View>
+      );
+    case 'end':
+      return (
+        <View className="flex-row items-center gap-md py-md">
+          <View className="h-px flex-1 bg-border" />
+          <Text role="label" color="ink-faint">
+            {NO_MORE_MEMBERSHIPS_MESSAGE}
+          </Text>
+          <View className="h-px flex-1 bg-border" />
+        </View>
+      );
+    case 'idle':
+      return null;
   }
-
-  if (hasFailed) {
-    return (
-      <View className="items-center gap-sm p-md">
-        <ErrorMessage message={LOAD_MORE_ERROR_MESSAGE} />
-        <Button label={RETRY_LABEL} onPress={onRetry} variant="secondary" />
-      </View>
-    );
-  }
-
-  return null;
 }

@@ -2,6 +2,7 @@ export { formatAmount } from './format-amount';
 export { formatDate, formatMonth } from './format-date';
 export { formatTime } from './format-time';
 export { initials } from './initials';
+export { tabIndexAt } from './tab-index-at';
 export {
   getBrokenPasswordRules,
   getPasswordRequirements,

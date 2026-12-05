@@ -1,26 +1,31 @@
-import { formatDate } from '@/shared/lib';
+import { View } from 'react-native';
+
 import { Text } from '@/shared/ui';
 
-import { NO_PAYMENTS_MESSAGE, PAYMENTS_TITLE } from '../messages';
+import { NO_PAYMENTS_MESSAGE } from '../messages';
 import type { MembershipPayment } from '../types';
-import { AmountRow } from './AmountRow';
+import { PaymentRow } from './PaymentRow';
 
 export type PaymentListProps = {
   payments: MembershipPayment[];
 };
 
 export function PaymentList({ payments }: PaymentListProps) {
-  return (
-    <>
-      <Text role="label">{PAYMENTS_TITLE}</Text>
-      {payments.length === 0 ? (
+  if (payments.length === 0) {
+    return (
+      <View className="border-t border-border pt-sm">
         <Text role="bodySm" color="ink-soft">
           {NO_PAYMENTS_MESSAGE}
         </Text>
-      ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View className="border-t border-border pt-sm">
       {payments.map((payment) => (
-        <AmountRow key={payment.id} label={formatDate(payment.paid_at)} amount={payment.amount} />
+        <PaymentRow key={payment.id} payment={payment} />
       ))}
-    </>
+    </View>
   );
 }

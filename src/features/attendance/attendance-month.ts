@@ -1,13 +1,7 @@
 import { formatDate } from '@/shared/lib';
 
 import { describeCheckIn, describeCheckOut } from './attendance-state';
-import {
-  DAY_ATTENDED_LABEL,
-  DAY_TODAY_LABEL,
-  manyVisitsLabel,
-  NO_CHECK_OUT_MESSAGE,
-  ONE_VISIT_LABEL,
-} from './messages';
+import { DAY_ATTENDED_LABEL, DAY_TODAY_LABEL, VISIT_WORD, VISITS_WORD } from './messages';
 import type { AttendanceDay } from './types';
 
 // Todo se calcula con el texto 'AAAA-MM' y fechas UTC: nunca con la zona del teléfono. "Hoy" y el mes
@@ -22,17 +16,23 @@ type CalendarDayInfo = {
   day: number;
   isAttended: boolean;
   isToday: boolean;
+  // Después de hoy: aún no hay asistencia posible.
+  isFuture: boolean;
 };
 
 // null es un hueco: días de la semana de otro mes.
 export type CalendarCell = CalendarDayInfo | null;
 export type CalendarWeek = CalendarCell[];
 
+// complete: con salida. missing: día pasado sin salida. inside: hoy, todavía sin salida.
+export type DayStatus = 'complete' | 'missing' | 'inside';
+
 export type DayDescription = {
   date: string;
   checkIn: string;
-  // null cuando todavía no hay salida que contar (hoy) o no se debe mostrar nada.
+  // null cuando no hay hora de salida que mostrar.
   checkOut: string | null;
+  status: DayStatus;
 };
 
 function parseMonth(month: string): { year: number; monthNumber: number } | null {
@@ -119,40 +119,44 @@ export function buildMonthGrid(
   const daysInMonth = countDaysInMonth(parsed.year, parsed.monthNumber);
   for (let day = 1; day <= daysInMonth; day += 1) {
     const date = `${month}-${padTwoDigits(day)}`;
-    cells.push({ day, isAttended: attendedDates.has(date), isToday: date === today });
+    cells.push({
+      day,
+      isAttended: attendedDates.has(date),
+      isToday: date === today,
+      // 'AAAA-MM-DD' se ordena igual como texto que como fecha.
+      isFuture: date > today,
+    });
   }
 
   return splitIntoWeeks(cells);
 }
 
-/** 1 -> "1 visita"; 0 o más de una -> "N visitas". */
-export function describeVisits(visits: number): string {
-  return visits === 1 ? ONE_VISIT_LABEL : manyVisitsLabel(visits);
+/** 1 -> "visita"; 0 o más de una -> "visitas". */
+export function getVisitsWord(visits: number): string {
+  return visits === 1 ? VISIT_WORD : VISITS_WORD;
 }
 
-/** Texto para lector de pantalla: '12', '12, asistió', '12, asistió, hoy'. */
-export function describeCalendarDay(cell: CalendarDayInfo): string {
-  const parts = [String(cell.day)];
+/** Texto para lector de pantalla: '12 de noviembre 2026', con ', asistió' y ', hoy' si corresponde. */
+export function describeCalendarDay(cell: CalendarDayInfo, monthLabel: string): string {
+  const parts = [`${cell.day} de ${monthLabel}`];
   if (cell.isAttended) parts.push(DAY_ATTENDED_LABEL);
   if (cell.isToday) parts.push(DAY_TODAY_LABEL);
   return parts.join(', ');
 }
 
-// Que haya salida o no lo decide el servidor (without_check_out): aquí solo se convierte en texto.
-function describeCheckOutOf(day: AttendanceDay): string | null {
+// Que haya salida o no lo decide el servidor (without_check_out): aquí solo se convierte en estado.
+function getDayStatus(day: AttendanceDay): DayStatus {
   if (day.without_check_out) {
-    return NO_CHECK_OUT_MESSAGE;
+    return 'missing';
   }
-  if (day.check_out_at === null) {
-    return null;
-  }
-  return describeCheckOut(day.check_out_at);
+  return day.check_out_at === null ? 'inside' : 'complete';
 }
 
 export function describeAttendanceDay(day: AttendanceDay): DayDescription {
   return {
     date: formatDate(day.date),
     checkIn: describeCheckIn(day.check_in_at),
-    checkOut: describeCheckOutOf(day),
+    checkOut: day.check_out_at === null ? null : describeCheckOut(day.check_out_at),
+    status: getDayStatus(day),
   };
 }

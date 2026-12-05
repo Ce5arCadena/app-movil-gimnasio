@@ -1,12 +1,8 @@
 import { isApiError } from '@/core/api';
-import { Card, ErrorState, LoadingIndicator, Text } from '@/shared/ui';
+import { Banner, Card, ErrorState, LoadingIndicator, RETRY_LABEL } from '@/shared/ui';
 
 import { useAttendanceToday } from '../hooks/useAttendanceToday';
-import {
-  ATTENDANCE_LOAD_ERROR_MESSAGE,
-  ATTENDANCE_STALE_MESSAGE,
-  ATTENDANCE_TITLE,
-} from '../messages';
+import { ATTENDANCE_LOAD_ERROR_MESSAGE, ATTENDANCE_STALE_MESSAGE } from '../messages';
 import { TodayAttendance } from './TodayAttendance';
 
 // Consulta propia, independiente de la membresía: si falla, el resto del inicio sigue visible.
@@ -24,19 +20,19 @@ export function AttendanceCard() {
     }
     return (
       <>
-        <TodayAttendance today={data} />
         {/* Falló al refrescar: se conserva el último estado conocido, pero se avisa que puede estar viejo. */}
         {isRefetchError ? (
-          <ErrorState message={ATTENDANCE_STALE_MESSAGE} onRetry={refetch} layout="inline" />
+          <Banner
+            tone="warning"
+            message={ATTENDANCE_STALE_MESSAGE}
+            actionLabel={RETRY_LABEL}
+            onAction={() => refetch()}
+          />
         ) : null}
+        <TodayAttendance today={data} />
       </>
     );
   }
 
-  return (
-    <Card>
-      <Text role="sectionTitle">{ATTENDANCE_TITLE}</Text>
-      {renderContent()}
-    </Card>
-  );
+  return <Card>{renderContent()}</Card>;
 }

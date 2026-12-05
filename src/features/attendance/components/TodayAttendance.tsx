@@ -1,46 +1,39 @@
 import { View } from 'react-native';
 
-import { Button, ErrorMessage, Text } from '@/shared/ui';
+import { IconTile, Text } from '@/shared/ui';
 
-import { describeAttendance, getAttendanceAction } from '../attendance-state';
-import { useMarkAttendance } from '../hooks/useMarkAttendance';
-import { CHECK_IN_LABEL, CHECK_OUT_LABEL } from '../messages';
-import type { AttendanceAction, AttendanceToday } from '../types';
+import { describeAttendance } from '../attendance-state';
+import { ATTENDANCE_TITLE } from '../messages';
+import type { AttendanceToday } from '../types';
+import { getTodayLook } from './today-look';
 
-const ACTION_LABELS: Record<AttendanceAction, string> = {
-  'check-in': CHECK_IN_LABEL,
-  'check-out': CHECK_OUT_LABEL,
-};
+const TILE_SIZE = 44;
 
 export type TodayAttendanceProps = {
   today: AttendanceToday;
 };
 
-// El estado de hoy y, si corresponde, el botón para marcar entrada o salida.
+// Solo el estado de hoy. Marcar entrada o salida se hace con el botón flotante (AttendanceFab).
 export function TodayAttendance({ today }: TodayAttendanceProps) {
-  const { mark, isMarking, notice, errorMessage } = useMarkAttendance(today);
   const summary = describeAttendance(today);
-  const action = getAttendanceAction(today);
+  const look = getTodayLook(today);
 
   return (
-    <>
-      <Text role="body">{summary.headline}</Text>
-      {summary.detail ? (
-        <Text role="bodySm" color="ink-soft">
-          {summary.detail}
+    <View className="flex-row items-center gap-md">
+      <IconTile name={look.icon} tone={look.tone} size={TILE_SIZE} />
+      <View className="flex-1" accessibilityLiveRegion="polite">
+        <Text role="overline" color="ink-soft" uppercase>
+          {ATTENDANCE_TITLE}
         </Text>
-      ) : null}
-      {notice ? (
-        <View accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text role="bodySm" color="ink-soft">
-            {notice}
+        <Text role="body" className="font-sans-semibold">
+          {summary.headline}
+        </Text>
+        {summary.detail ? (
+          <Text role="bodySm" color="ink-soft" tabular>
+            {summary.detail}
           </Text>
-        </View>
-      ) : null}
-      {errorMessage ? <ErrorMessage message={errorMessage} /> : null}
-      {action ? (
-        <Button label={ACTION_LABELS[action]} onPress={() => mark(action)} isLoading={isMarking} />
-      ) : null}
-    </>
+        ) : null}
+      </View>
+    </View>
   );
 }
