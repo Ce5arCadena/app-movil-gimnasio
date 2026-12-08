@@ -2,10 +2,10 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useMotion, useScaledSize } from '@/shared/theme';
-import { Text } from '@/shared/ui';
+import { Text, WEEKDAY_LABELS } from '@/shared/ui';
 
 import type { CalendarWeek } from '../attendance-month';
-import { LEGEND_ATTENDED_LABEL, LEGEND_TODAY_LABEL, WEEKDAY_LABELS } from '../messages';
+import { LEGEND_ATTENDED_LABEL, LEGEND_TODAY_LABEL } from '../messages';
 import { CalendarDay } from './CalendarDay';
 
 // En tabletas las celdas cuadradas crecerían sin medida: el calendario se centra con un ancho máximo.

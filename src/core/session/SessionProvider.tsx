@@ -13,7 +13,12 @@ import { decideAuth, type AuthResult } from './auth-result';
 import { NOT_MEMBER_MESSAGE, SAVE_FAILED_MESSAGE } from './messages';
 import { restoreSession } from './restore-session';
 import { createSessionApiConfig } from './session-api-config';
-import { initialSessionState, sessionReducer, type SessionState } from './session-state';
+import {
+  initialSessionState,
+  sessionReducer,
+  type SessionState,
+  type SignOutReason,
+} from './session-state';
 import { clearTokenQuietly, saveToken } from './token-storage';
 
 export type StartSessionResult = { accepted: true } | { accepted: false; message: string };
@@ -21,7 +26,7 @@ export type StartSessionResult = { accepted: true } | { accepted: false; message
 type SessionContextValue = {
   state: SessionState;
   startSession: (result: AuthResult) => Promise<StartSessionResult>;
-  endSession: () => Promise<void>;
+  endSession: (reason?: SignOutReason) => Promise<void>;
   completePasswordChange: () => void;
   retryRestore: () => void;
 };
@@ -57,9 +62,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return { accepted: true };
   }, []);
 
-  const endSession = useCallback(async () => {
+  const endSession = useCallback(async (reason?: SignOutReason) => {
     await clearTokenQuietly();
-    dispatch({ type: 'session-ended' });
+    dispatch({ type: 'session-ended', reason });
   }, []);
 
   const completePasswordChange = useCallback(() => {

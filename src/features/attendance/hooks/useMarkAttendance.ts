@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { isApiError } from '@/core/api';
+import { TOAST_DURATION_MS } from '@/shared/ui';
 
 import { markCheckIn, markCheckOut } from '../api';
 import { ATTENDANCE_MARK_ERROR_MESSAGE } from '../messages';
@@ -11,8 +12,6 @@ import { ATTENDANCE_TODAY_KEY } from './useAttendanceToday';
 
 const MARK_MUTATION_KEY = ['attendance', 'mark'];
 const CONFLICT_STATUS = 409;
-// Tiempo que el aviso queda visible antes de ocultarse solo.
-const FEEDBACK_DURATION_MS = 2800;
 
 // Un 409 se muestra como información; cualquier otro fallo, como error.
 export type AttendanceFeedback = {
@@ -43,7 +42,7 @@ export function useMarkAttendance(today: AttendanceToday) {
     if (feedback === null) {
       return;
     }
-    const timer = setTimeout(() => setFeedback(null), FEEDBACK_DURATION_MS);
+    const timer = setTimeout(() => setFeedback(null), TOAST_DURATION_MS);
     return () => clearTimeout(timer);
   }, [feedback]);
 

@@ -44,7 +44,9 @@ export function LoginScreen() {
             </Text>
             <View className="h-xs w-touch rounded-full bg-accent-600" />
           </View>
-          {notice ? <Banner tone="warning" title={SESSION_CLOSED_TITLE} message={notice} /> : null}
+          {notice ? (
+            <Banner tone={notice.tone} title={SESSION_CLOSED_TITLE} message={notice.message} />
+          ) : null}
           <LoginForm
             serverErrors={serverErrors}
             submissionId={submissionId}

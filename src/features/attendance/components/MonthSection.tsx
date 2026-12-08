@@ -1,10 +1,10 @@
 import Animated from 'react-native-reanimated';
 
-import { formatMonth } from '@/shared/lib';
+import { formatMonth, getMonthOf } from '@/shared/lib';
 import { useMotion } from '@/shared/theme';
-import { Banner, Card, EmptyState, RETRY_LABEL } from '@/shared/ui';
+import { Banner, Card, EmptyState, MonthNavigator, RETRY_LABEL } from '@/shared/ui';
 
-import { buildMonthGrid, describeAttendanceDay, getMonthOf } from '../attendance-month';
+import { buildMonthGrid, describeAttendanceDay } from '../attendance-month';
 import { useAttendanceMonth } from '../hooks/useAttendanceMonth';
 import { useMonthNavigation } from '../hooks/useMonthNavigation';
 import {
@@ -16,7 +16,6 @@ import { AttendanceDayList } from './AttendanceDayList';
 import { LoadError } from './LoadError';
 import { MonthCalendar } from './MonthCalendar';
 import { MonthCalendarSkeleton } from './MonthCalendarSkeleton';
-import { MonthNavigator } from './MonthNavigator';
 import { MonthSummary, MonthSummarySkeleton } from './MonthSummary';
 
 export type MonthSectionProps = {

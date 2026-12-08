@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { AttendanceCard, AttendanceFab } from '@/features/attendance';
 import { ScrollScreen } from '@/shared/ui';
 
-import { AccountActions } from '../components/AccountActions';
 import { MembershipSection } from '../components/MembershipSection';
 
 export function HomeScreen() {
@@ -14,7 +13,6 @@ export function HomeScreen() {
       <ScrollScreen bottom="fab">
         <AttendanceCard />
         <MembershipSection />
-        <AccountActions />
       </ScrollScreen>
       <AttendanceFab />
     </View>

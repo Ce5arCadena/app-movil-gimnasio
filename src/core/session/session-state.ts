@@ -1,13 +1,28 @@
 import type { SessionEndReason } from '../api';
 import type { AcceptedDecision } from './auth-result';
-import { ACCESS_DISABLED_NOTICE } from './messages';
+import {
+  ACCESS_ALREADY_RELEASED_NOTICE,
+  ACCESS_DISABLED_NOTICE,
+  ACCESS_RELEASED_NOTICE,
+} from './messages';
+
+// Las de la API las detecta el cliente HTTP; las otras vienen de "Liberar mi acceso".
+export type SignOutReason = SessionEndReason | 'released' | 'already-released';
+
+// Lo que el login explica cuando la sesión no terminó con un simple "Cerrar sesión".
+type SignedOutNotice = { tone: 'info' | 'success' | 'warning'; message: string };
+
+const SIGNED_OUT_NOTICES: Partial<Record<SignOutReason, SignedOutNotice>> = {
+  disabled: { tone: 'warning', message: ACCESS_DISABLED_NOTICE },
+  released: { tone: 'success', message: ACCESS_RELEASED_NOTICE },
+  'already-released': { tone: 'info', message: ACCESS_ALREADY_RELEASED_NOTICE },
+};
 
 export type SessionState =
   | { status: 'loading' }
   // El arranque no pudo contactar al servidor: la sesión se conserva y se ofrece reintentar.
   | { status: 'connection-error'; message: string }
-  // `notice` solo existe cuando la sesión se cerró porque el gimnasio deshabilitó al socio.
-  | { status: 'signed-out'; notice?: string }
+  | { status: 'signed-out'; notice?: SignedOutNotice }
   | { status: 'must-change-password' }
   | { status: 'signed-in' };
 
@@ -16,7 +31,7 @@ export type SessionAction =
   // Resultado del arranque: solo cuenta si la app sigue en "loading" (nada más ocurrió mientras tanto).
   | { type: 'restore-succeeded'; status: AcceptedDecision }
   | { type: 'restore-rejected'; reason?: SessionEndReason }
-  | { type: 'session-ended'; reason?: SessionEndReason }
+  | { type: 'session-ended'; reason?: SignOutReason }
   | { type: 'password-changed' }
   | { type: 'password-change-required' }
   | { type: 'connection-failed'; message: string }
@@ -25,11 +40,11 @@ export type SessionAction =
 // La app arranca en "loading": hasta restaurar la sesión no se sabe si hay una válida guardada.
 export const initialSessionState: SessionState = { status: 'loading' };
 
-function signedOutBecause(reason: SessionEndReason | undefined): SessionState {
-  if (reason === 'disabled') {
-    return { status: 'signed-out', notice: ACCESS_DISABLED_NOTICE };
+function signedOutBecause(reason: SignOutReason | undefined): SessionState {
+  if (reason === undefined) {
+    return { status: 'signed-out' };
   }
-  return { status: 'signed-out' };
+  return { status: 'signed-out', notice: SIGNED_OUT_NOTICES[reason] };
 }
 
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
@@ -50,7 +65,8 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case 'session-ended':
       // Idempotente: con varias peticiones fallando a la vez, la primera causa manda y su aviso
       // no se pisa (ni se pierde un "disabled" por un "unauthorized" que llegue después).
-      if (state.status === 'signed-out') {
+      // Salvo "released": otra petición en curso puede recibir "disabled" justo por esa liberación.
+      if (state.status === 'signed-out' && action.reason !== 'released') {
         return state;
       }
       return signedOutBecause(action.reason);

@@ -4,7 +4,9 @@ import {
   FadeIn,
   FadeInDown,
   FadeOut,
+  SlideInDown,
   SlideInRight,
+  SlideOutDown,
   ZoomIn,
   useReducedMotion,
   withSpring,
@@ -27,6 +29,7 @@ function bezier(name: keyof typeof easing) {
 export function useMotion() {
   const reduce = useReducedMotion();
   const reducedFade = FadeIn.duration(duration.fast);
+  const exitFade = FadeOut.duration(duration.fast);
 
   function enter(index = 0) {
     if (reduce) {
@@ -67,16 +70,25 @@ export function useMotion() {
     return withSpring(isDown ? PRESSED_SCALE : 1, spring.press);
   }
 
-  function timing(to: number, name: DurationName = 'base') {
-    const ms = reduce ? duration.fast : duration[name];
-    return withTiming(to, { duration: ms, easing: bezier('standard') });
-  }
+  // Estable entre renders, igual que slide.
+  const timing = useCallback(
+    (to: number, name: DurationName = 'base') => {
+      const ms = reduce ? duration.fast : duration[name];
+      return withTiming(to, { duration: ms, easing: bezier('standard') });
+    },
+    [reduce],
+  );
 
   return {
     reduce,
     enter,
     push: reduce ? reducedFade : SlideInRight.duration(duration.slow).easing(bezier('standard')),
-    exit: FadeOut.duration(duration.fast),
+    exit: exitFade,
+    // Hojas inferiores: deslizamiento con curva de salida y sin rebote, para poder tocarlas enseguida.
+    sheetEnter: reduce
+      ? reducedFade
+      : SlideInDown.duration(duration.base).easing(bezier('standard')),
+    sheetExit: reduce ? exitFade : SlideOutDown.duration(duration.base).easing(bezier('exit')),
     pop,
     slide,
     press,

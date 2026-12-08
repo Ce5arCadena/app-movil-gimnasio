@@ -10,7 +10,7 @@ import {
   CHANGE_PASSWORD_TITLE,
   CURRENT_PASSWORD_LABEL,
   CURRENT_PASSWORD_PLACEHOLDER,
-  HOME_LABEL,
+  PROFILE_LABEL,
 } from '../messages';
 
 export function UpdatePasswordScreen() {
@@ -26,17 +26,17 @@ export function UpdatePasswordScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/');
+      router.replace('/profile');
     }
   }
 
   return (
     <ScrollScreen>
-      {/* Hoy solo se abre desde el inicio. */}
+      {/* Solo se abre desde el perfil. */}
       <ScreenHeader
         title={CHANGE_PASSWORD_TITLE}
         subtitle={CHANGE_PASSWORD_EXPLANATION}
-        backLabel={HOME_LABEL}
+        backLabel={PROFILE_LABEL}
         onBack={goBack}
       />
       {isSuccess ? (

@@ -23,6 +23,8 @@ const INACTIVE_STROKE_WIDTH = 1.75;
 // Aire entre el borde de la cápsula y el indicador de la pestaña activa.
 const CAPSULE_INSET = 5;
 const SELECTION_BORDER_WIDTH = 1.5;
+// La cápsula tiene alto fijo: con una letra mayor, ícono y etiqueta no caben.
+const LABEL_MAX_FONT_SCALE = 1.3;
 
 export type TabBarItem = {
   key: string;
@@ -153,7 +155,14 @@ export function TabBar({ items, activeIndex, onSelect }: TabBarProps) {
                   color={color}
                   strokeWidth={isHighlighted ? ACTIVE_STROKE_WIDTH : INACTIVE_STROKE_WIDTH}
                 />
-                <Text role="tab" color={color}>
+                {/* Con texto grande en pantallas estrechas se encoge en vez de partirse. */}
+                <Text
+                  role="tab"
+                  color={color}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={LABEL_MAX_FONT_SCALE}
+                >
                   {item.label}
                 </Text>
               </Pressable>

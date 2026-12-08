@@ -22,6 +22,13 @@ export const typeRole = {
     fontFamily: fontFamily['sans-bold'],
     letterSpacing: -0.6,
   },
+  // Nombre de la persona en el encabezado del perfil.
+  identityName: {
+    fontSize: 24,
+    lineHeight: 30,
+    fontFamily: fontFamily['sans-bold'],
+    letterSpacing: -0.5,
+  },
   sectionTitle: {
     fontSize: 18,
     lineHeight: 24,
@@ -42,6 +49,13 @@ export const typeRole = {
   },
   body: { fontSize: 16, lineHeight: 24, fontFamily: fontFamily.sans, letterSpacing: 0 },
   bodySm: { fontSize: 14, lineHeight: 20, fontFamily: fontFamily.sans, letterSpacing: 0 },
+  // Texto principal de una fila de lista (valor de un dato, nombre de una acción).
+  rowText: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontFamily: fontFamily['sans-medium'],
+    letterSpacing: 0,
+  },
   label: { fontSize: 13, lineHeight: 18, fontFamily: fontFamily['sans-medium'], letterSpacing: 0 },
   overline: {
     fontSize: 12,

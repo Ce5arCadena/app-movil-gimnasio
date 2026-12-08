@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { getNextMonth, getPreviousMonth } from '../attendance-month';
+import { getNextMonth, getPreviousMonth } from '@/shared/lib';
 
 // currentMonth: el mes actual del gimnasio ('AAAA-MM'), derivado de la fecha de hoy que da el servidor.
 // Hacia atrás no hay límite: el contrato acepta cualquier mes y uno sin asistencias llega vacío.

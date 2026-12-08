@@ -16,8 +16,6 @@ export const ATTENDANCE_STALE_MESSAGE =
 export const CHECK_IN_TIME_LABEL = 'Entrada';
 export const CHECK_OUT_TIME_LABEL = 'Salida';
 export const SCREEN_TITLE = 'Asistencia';
-export const PREVIOUS_MONTH_LABEL = 'Mes anterior';
-export const NEXT_MONTH_LABEL = 'Mes siguiente';
 export const NO_CHECK_OUT_MESSAGE = 'Sin salida registrada';
 export const NO_ATTENDANCE_MESSAGE = 'No tienes asistencias este mes.';
 export const MONTH_LOAD_ERROR_MESSAGE = 'No pudimos cargar tu asistencia del mes.';
@@ -34,6 +32,3 @@ export const LOADING_MONTH_LABEL = 'Cargando tu asistencia del mes';
 export function inMonthLabel(monthLabel: string): string {
   return `en ${monthLabel}`;
 }
-
-// Semana de lunes a domingo.
-export const WEEKDAY_LABELS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];

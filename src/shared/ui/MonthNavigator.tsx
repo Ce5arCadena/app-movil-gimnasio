@@ -1,12 +1,13 @@
 import { Pressable, View } from 'react-native';
 
-import { sizes, useScaledSize } from '@/shared/theme';
-import { Icon, Text, type IconName } from '@/shared/ui';
-
-import { NEXT_MONTH_LABEL, PREVIOUS_MONTH_LABEL } from '../messages';
+import { sizes, useScaledSize } from '../theme';
+import { Icon, type IconName } from './icons';
+import { Text } from './Text';
 
 const ARROW_STROKE_WIDTH = 2.1;
 const DISABLED_OPACITY = 0.45;
+const PREVIOUS_MONTH_LABEL = 'Mes anterior';
+const NEXT_MONTH_LABEL = 'Mes siguiente';
 
 type MonthArrowProps = {
   icon: IconName;
@@ -41,6 +42,7 @@ export type MonthNavigatorProps = {
   onNext: () => void;
 };
 
+// Título del mes con flechas para ir al anterior y al siguiente.
 export function MonthNavigator({ label, canGoNext, onPrevious, onNext }: MonthNavigatorProps) {
   return (
     <View className="flex-row items-center justify-between gap-sm">
